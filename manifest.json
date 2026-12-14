@@ -1,0 +1,25 @@
+{
+  "name": "Ultra & FBW Plan PWA v4.12",
+  "short_name": "Ultra & FBW",
+  "description": "13-tygodniowy plan treningowo-żywieniowy PT_MK_08-12-2026",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
