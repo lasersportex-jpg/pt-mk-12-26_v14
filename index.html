@@ -8,12 +8,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Ultra & FBW" />
-  <meta name="description" content="Ultra & FBW Plan v4.11 — 13-tygodniowy plan PT_MK_08-12-2026" />
-  <title>Ultra &amp; FBW Plan · v4.11 · PWA</title>
+  <meta name="description" content="Ultra & FBW Plan v4.12 — 13-tygodniowy plan PT_MK_08-12-2026" />
+  <title>Ultra &amp; FBW Plan · v4.12 · PWA</title>
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Cpath d='M16 74 L42 28 L57 54 L68 36 L85 74 Z' fill='none' stroke='%2310b981' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='74' cy='22' r='7' fill='%23f43f5e'/%3E%3C/svg%3E" />
-
-  <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Ultra%20%26%20FBW%20Plan%20PWA%20v4.11%22%2C%22short_name%22%3A%22Ultra%20%26%20FBW%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22start_url%22%3A%22.%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%253E%253Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%25230f172a%27%2F%253E%253Cpath%20d%3D%27M16%2074%20L42%2028%20L57%2054%20L68%2036%20L85%2074%20Z%27%20fill%3D%27none%27%20stroke%3D%27%252310b981%27%20stroke-width%3D%277%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%253E%253Ccircle%20cx%3D%2774%27%20cy%3D%2722%27%20r%3D%277%27%20fill%3D%27%2523f43f5e%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
 
   <style>
     :root {
@@ -409,7 +409,7 @@
           <div class="brand-logo" aria-hidden="true">⛰️</div>
           <div class="brand-title">
             <span>Ultra &amp; FBW</span>
-            <span class="ver-badge">v4.11 · PWA</span>
+            <span class="ver-badge">v4.12 · PWA</span>
           </div>
         </div>
         <div class="header-actions">
@@ -468,6 +468,19 @@
     </div>
   </div>
 
+  <div id="importPreviewModal" class="modal-backdrop no-swipe" onclick="if(event.target===this) closeImportPreviewModal()">
+    <div class="modal-box" style="max-width:440px;align-self:center;">
+      <div class="row" style="margin-bottom:8px;">
+        <div>
+          <div class="label-xs" style="color:var(--sky);">Bezpieczny import kopii</div>
+          <div class="h2">Podgląd pliku JSON</div>
+        </div>
+        <button type="button" class="icon-btn" onclick="closeImportPreviewModal()">✕</button>
+      </div>
+      <div id="importPreviewBody"></div>
+    </div>
+  </div>
+
   <input type="file" id="jsonImportInput" accept=".json,application/json" style="display:none" />
   <input type="file" id="photoUploadInput" accept="image/*" style="display:none" />
 
@@ -475,30 +488,10 @@
     (function () {
       "use strict";
 
-      (function attachBlobManifest() {
-        try {
-          const svgIcon = "data:image/svg+xml," + encodeURIComponent(
-            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='#0f172a'/><path d='M16 74 L42 28 L57 54 L68 36 L85 74 Z' fill='none' stroke='#10b981' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/><circle cx='74' cy='22' r='7' fill='#f43f5e'/></svg>"
-          );
-          const manifestObj = {
-            name: "Ultra & FBW Plan PWA v4.11",
-            short_name: "Ultra & FBW",
-            display: "standalone",
-            orientation: "portrait",
-            background_color: "#0f172a",
-            theme_color: "#0f172a",
-            start_url: window.location.href.split("#")[0],
-            icons: [{ src: svgIcon, sizes: "any", type: "image/svg+xml", purpose: "any maskable" }]
-          };
-          const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-          const link = document.getElementById("pwaManifestLink");
-          if (link) link.href = URL.createObjectURL(blob);
-        } catch (e) {}
-      })();
 
       const STORAGE_KEY = "ultra_fbw_plan_state_v2";
       const LEGACY_KEYS = ["ultra_fbw_plan_pt_mk_v3", "ultra_fbw_plan_pt_mk_v2", "ultra_fbw_plan_state"];
-      const APP_VERSION = "v4.11 · PWA";
+      const APP_VERSION = "v4.12 · PWA";
       const PLAN_START = "2026-12-08";
       const PLAN_END = "2027-03-08";
       const TABS = ["today", "calendar", "gym", "diet", "metrics"];
@@ -983,6 +976,263 @@
       ["breakfast", "lunch", "dinner"].forEach(mk => {
         BACKUP_RECIPES[mk].forEach(r => { BACKUP_RECIPE_MAP[r.id] = r; });
       });
+
+      // Centralna baza wartości odżywczych na 100 g / 100 ml (Jaja: na 1 szt. ~56 g)
+      const FOOD_DB = {
+        "Płatki owsiane górskie": { kcal: 375, b: 13.0, t: 7.0, w: 62.0 },
+        "Płatki owsiane błyskawiczne": { kcal: 375, b: 13.0, t: 7.0, w: 62.0 },
+        "Płatki jaglane": { kcal: 365, b: 10.5, t: 3.5, w: 72.0 },
+        "Mleko 1,5%": { kcal: 47, b: 3.4, t: 1.5, w: 5.0 },
+        "Skyr naturalny": { kcal: 64, b: 12.0, t: 0.2, w: 4.1 },
+        "Serek wiejski": { kcal: 97, b: 11.0, t: 5.0, w: 2.0 },
+        "Twaróg półtłusty": { kcal: 133, b: 18.7, t: 4.7, w: 3.7 },
+        "Jogurt naturalny 2%": { kcal: 60, b: 4.3, t: 2.0, w: 6.2 },
+        "Kefir naturalny": { kcal: 51, b: 3.4, t: 2.0, w: 4.7 },
+        "Śmietanka 12%": { kcal: 134, b: 2.8, t: 12.0, w: 4.0 },
+        "Mozzarella kulka light": { kcal: 157, b: 19.0, t: 8.5, w: 1.0 },
+        "Ser żółty cheddar": { kcal: 403, b: 25.0, t: 33.0, w: 1.3 },
+        "Serek śmietankowy": { kcal: 235, b: 6.0, t: 21.5, w: 4.0 },
+        "Masło": { kcal: 735, b: 0.7, t: 82.0, w: 0.7 },
+        "Olej rzepakowy": { kcal: 884, b: 0.0, t: 100.0, w: 0.0 },
+        "Masło orzechowe": { kcal: 615, b: 25.0, t: 50.0, w: 14.0 },
+        "Orzechy włoskie": { kcal: 654, b: 15.2, t: 65.2, w: 7.0 },
+        "Pistacje lub orzechy": { kcal: 580, b: 20.0, t: 46.0, w: 18.0 },
+        "Pestki słonecznika": { kcal: 584, b: 20.8, t: 51.5, w: 11.4 },
+        "Czarnuszka": { kcal: 345, b: 16.0, t: 22.0, w: 24.0 },
+        "Awokado": { kcal: 160, b: 2.0, t: 14.7, w: 1.8 },
+        "Jaja": { kcal: 78, b: 7.0, t: 5.4, w: 0.4 },
+        "Pierś z kurczaka": { kcal: 105, b: 22.5, t: 1.3, w: 0.0 },
+        "Udko z kurczaka bez skóry": { kcal: 125, b: 19.5, t: 5.0, w: 0.0 },
+        "Pierś z indyka": { kcal: 104, b: 22.0, t: 1.2, w: 0.0 },
+        "Mięso mielone z indyka": { kcal: 142, b: 20.0, t: 6.8, w: 0.0 },
+        "Szynka z kurczaka": { kcal: 102, b: 18.5, t: 2.2, w: 1.5 },
+        "Filet z dorsza": { kcal: 82, b: 17.8, t: 0.7, w: 0.0 },
+        "Filet z mintaja": { kcal: 78, b: 17.2, t: 0.8, w: 0.0 },
+        "Łosoś filet": { kcal: 208, b: 20.0, t: 13.6, w: 0.0 },
+        "Makrela wędzona": { kcal: 221, b: 20.7, t: 15.5, w: 0.0 },
+        "Pstrąg wędzony": { kcal: 148, b: 21.5, t: 6.8, w: 0.0 },
+        "Tuńczyk w sosie własnym": { kcal: 108, b: 24.5, t: 1.0, w: 0.0 },
+        "Ziemniaki": { kcal: 77, b: 2.0, t: 0.1, w: 17.0 },
+        "Kopytka ziemniaczane": { kcal: 148, b: 3.4, t: 0.6, w: 32.0 },
+        "Chleb żytni razowy": { kcal: 220, b: 6.2, t: 1.4, w: 45.0 },
+        "Bułka grahamka": { kcal: 255, b: 8.5, t: 1.8, w: 51.0 },
+        "Wafle ryżowe": { kcal: 382, b: 7.5, t: 2.8, w: 80.5 },
+        "Tortilla pełnoziarnista": { kcal: 295, b: 8.5, t: 6.5, w: 49.0 },
+        "Makaron": { kcal: 356, b: 12.5, t: 1.5, w: 72.0 },
+        "Kuskus": { kcal: 356, b: 12.8, t: 0.6, w: 72.4 },
+        "Ryż basmati lub biały": { kcal: 354, b: 7.5, t: 0.7, w: 78.0 },
+        "Ryż biały lub basmati": { kcal: 354, b: 7.5, t: 0.7, w: 78.0 },
+        "Ryż gotowany": { kcal: 130, b: 2.7, t: 0.3, w: 28.0 },
+        "Kasza bulgur lub pęczak": { kcal: 345, b: 11.5, t: 1.5, w: 70.0 },
+        "Kasza pęczak": { kcal: 345, b: 10.0, t: 1.8, w: 71.0 },
+        "Biała kasza gryczana": { kcal: 346, b: 12.6, t: 3.1, w: 69.0 },
+        "Bułka tarta": { kcal: 355, b: 10.5, t: 2.2, w: 72.0 },
+        "Mąka pszenna": { kcal: 345, b: 10.0, t: 1.2, w: 72.0 },
+        "Mąka pełnoziarnista": { kcal: 335, b: 11.5, t: 2.0, w: 66.0 },
+        "Hummus klasyczny": { kcal: 245, b: 7.5, t: 16.5, w: 15.0 },
+        "Borówki mrożone": { kcal: 52, b: 0.7, t: 0.4, w: 11.5 },
+        "Banany": { kcal: 89, b: 1.1, t: 0.3, w: 21.8 },
+        "Jabłka": { kcal: 52, b: 0.3, t: 0.2, w: 12.0 },
+        "Gruszki": { kcal: 57, b: 0.4, t: 0.1, w: 13.5 },
+        "Miód": { kcal: 324, b: 0.3, t: 0.0, w: 79.5 },
+        "Dżem jagodowy": { kcal: 165, b: 0.4, t: 0.1, w: 40.0 },
+        "Fasolka szparagowa mrożona": { kcal: 31, b: 1.8, t: 0.2, w: 5.2 },
+        "Groszek mrożony": { kcal: 78, b: 5.4, t: 0.4, w: 11.5 },
+        "Marchew": { kcal: 35, b: 0.9, t: 0.2, w: 7.2 },
+        "Ogórek świeży": { kcal: 14, b: 0.7, t: 0.1, w: 2.4 },
+        "Papryka czerwona": { kcal: 32, b: 1.2, t: 0.3, w: 5.6 },
+        "Cukinia": { kcal: 17, b: 1.2, t: 0.3, w: 2.5 },
+        "Buraki gotowane": { kcal: 44, b: 1.6, t: 0.2, w: 8.8 },
+        "Kapusta pekińska": { kcal: 16, b: 1.2, t: 0.2, w: 2.2 },
+        "Szpinak": { kcal: 23, b: 2.9, t: 0.4, w: 1.4 },
+        "Roszponka": { kcal: 21, b: 2.0, t: 0.4, w: 1.5 },
+        "Rzodkiewka": { kcal: 16, b: 0.7, t: 0.1, w: 2.5 },
+        "Seler naciowy": { kcal: 16, b: 0.7, t: 0.2, w: 2.2 },
+        "Kukurydza konserwowa": { kcal: 96, b: 2.9, t: 1.2, w: 17.5 },
+        "Pieczarki lub kurki": { kcal: 24, b: 2.7, t: 0.4, w: 1.5 },
+        "Bulion warzywny": { kcal: 8, b: 0.3, t: 0.2, w: 1.2 },
+        "Żurawina suszona": { kcal: 308, b: 0.2, t: 1.1, w: 76.0 },
+        "Gotowe danie drobiowe": { kcal: 115, b: 8.5, t: 3.5, w: 12.5 },
+        "Zupa krem warzywna": { kcal: 45, b: 1.5, t: 1.5, w: 6.5 }
+      };
+
+      function parseNumericQtyFromText(str) {
+        if (str == null) return null;
+        const m = String(str).replace(/,/g, ".").match(/(\d+(?:\.\d+)?)\s*(g|ml)/i);
+        return m ? Number(m[1]) : null;
+      }
+
+      function parseMountainAddQty(mAddStr) {
+        if (!mAddStr) return 0;
+        const m = String(mAddStr).replace(/,/g, ".").match(/\+\s*(\d+(?:\.\d+)?)\s*(g|ml)/i);
+        return m ? Number(m[1]) : 0;
+      }
+
+      function resolveFoodKey(rawName) {
+        const s = String(rawName || "").toLowerCase();
+        if (FOOD_DB[rawName]) return rawName;
+        if (s.includes("płatki owsiane")) return "Płatki owsiane górskie";
+        if (s.includes("płatki jaglane")) return "Płatki jaglane";
+        if (s.includes("mleko")) return "Mleko 1,5%";
+        if (s.includes("skyr")) return "Skyr naturalny";
+        if (s.includes("serek wiejski")) return "Serek wiejski";
+        if (s.includes("twaróg")) return "Twaróg półtłusty";
+        if (s.includes("jogurt")) return "Jogurt naturalny 2%";
+        if (s.includes("kefir")) return "Kefir naturalny";
+        if (s.includes("śmietank")) return "Śmietanka 12%";
+        if (s.includes("mozzarella")) return "Mozzarella kulka light";
+        if (s.includes("cheddar")) return "Ser żółty cheddar";
+        if (s.includes("serek śmietankowy")) return "Serek śmietankowy";
+        if (s.includes("masło orzechowe")) return "Masło orzechowe";
+        if (s.includes("masło")) return "Masło";
+        if (s.includes("olej")) return "Olej rzepakowy";
+        if (s.includes("orzechy")) return "Orzechy włoskie";
+        if (s.includes("pistacj")) return "Pistacje lub orzechy";
+        if (s.includes("słonecznik")) return "Pestki słonecznika";
+        if (s.includes("czarnuszk")) return "Czarnuszka";
+        if (s.includes("awokado")) return "Awokado";
+        if (s.includes("jaj")) return "Jaja";
+        if (s.includes("udko")) return "Udko z kurczaka bez skóry";
+        if (s.includes("szynka z kurczaka") || s.includes("pierś drobiowa") || s.includes("pierś z kurczaka/indyka")) return "Szynka z kurczaka";
+        if (s.includes("kurczak")) return "Pierś z kurczaka";
+        if (s.includes("mielone z indyka")) return "Mięso mielone z indyka";
+        if (s.includes("indyk")) return "Pierś z indyka";
+        if (s.includes("dorsz")) return "Filet z dorsza";
+        if (s.includes("mintaj")) return "Filet z mintaja";
+        if (s.includes("łosoś")) return "Łosoś filet";
+        if (s.includes("makrel")) return "Makrela wędzona";
+        if (s.includes("pstrąg")) return "Pstrąg wędzony";
+        if (s.includes("tuńczyk")) return "Tuńczyk w sosie własnym";
+        if (s.includes("kopytka")) return "Kopytka ziemniaczane";
+        if (s.includes("ziemniak")) return "Ziemniaki";
+        if (s.includes("grahamk") || s.includes("bułka")) return "Bułka grahamka";
+        if (s.includes("chleb")) return "Chleb żytni razowy";
+        if (s.includes("wafle")) return "Wafle ryżowe";
+        if (s.includes("tortilla")) return "Tortilla pełnoziarnista";
+        if (s.includes("makaron")) return "Makaron";
+        if (s.includes("kuskus")) return "Kuskus";
+        if (s.includes("gotowy ryż")) return "Ryż gotowany";
+        if (s.includes("ryż")) return "Ryż basmati lub biały";
+        if (s.includes("gryczan")) return "Biała kasza gryczana";
+        if (s.includes("kasza")) return "Kasza pęczak";
+        if (s.includes("bułka tarta")) return "Bułka tarta";
+        if (s.includes("mąka pełnoziarnista")) return "Mąka pełnoziarnista";
+        if (s.includes("mąka")) return "Mąka pszenna";
+        if (s.includes("hummus")) return "Hummus klasyczny";
+        if (s.includes("borówk")) return "Borówki mrożone";
+        if (s.includes("banan")) return "Banany";
+        if (s.includes("jabłk")) return "Jabłka";
+        if (s.includes("gruszk")) return "Gruszki";
+        if (s.includes("miód")) return "Miód";
+        if (s.includes("dżem")) return "Dżem jagodowy";
+        if (s.includes("fasolka")) return "Fasolka szparagowa mrożona";
+        if (s.includes("groszek")) return "Groszek mrożony";
+        if (s.includes("marchew")) return "Marchew";
+        if (s.includes("ogórek")) return "Ogórek świeży";
+        if (s.includes("papryka")) return "Papryka czerwona";
+        if (s.includes("cukinia")) return "Cukinia";
+        if (s.includes("burak")) return "Buraki gotowane";
+        if (s.includes("pekińsk")) return "Kapusta pekińska";
+        if (s.includes("szpinak")) return "Szpinak";
+        if (s.includes("roszponk")) return "Roszponka";
+        if (s.includes("rzodkiewk")) return "Rzodkiewka";
+        if (s.includes("seler")) return "Seler naciowy";
+        if (s.includes("kukurydz")) return "Kukurydza konserwowa";
+        if (s.includes("pieczark") || s.includes("kurk")) return "Pieczarki lub kurki";
+        if (s.includes("bulion")) return "Bulion warzywny";
+        if (s.includes("żurawin")) return "Żurawina suszona";
+        if (s.includes("gotowe danie")) return "Gotowe danie drobiowe";
+        if (s.includes("zupa")) return "Zupa krem warzywna";
+        return null;
+      }
+
+      function getScaledIngredientEntries(ing, scaleKey, isMountain) {
+        const res = [];
+        if (!ing) return res;
+        const carbText = ing.carbScale ? (ing.carbScale[scaleKey] || ing.carbScale.HC || "") : null;
+        const parsedCarbQty = carbText !== null ? parseNumericQtyFromText(carbText) : null;
+        const mountainExtra = (isMountain && ing.mAdd) ? parseMountainAddQty(ing.mAdd) : 0;
+
+        if (ing.shop) {
+          const shopList = Array.isArray(ing.shop) ? ing.shop : [ing.shop];
+          shopList.forEach((s, idx) => {
+            let qty = Number(s.qty) || 0;
+            if (idx === 0 && parsedCarbQty !== null) {
+              qty = parsedCarbQty + mountainExtra;
+            }
+            res.push({ item: s.item, qty, unit: s.unit });
+          });
+          return res;
+        }
+
+        // Fallback for ingredients without explicit `shop` (e.g. emergency Biedronka items)
+        const fallbackKey = resolveFoodKey(ing.name);
+        if (fallbackKey) {
+          let qty = parsedCarbQty !== null ? (parsedCarbQty + mountainExtra) : (parseNumericQtyFromText(ing.amount) || 0);
+          if (qty > 0) {
+            res.push({ item: fallbackKey, qty, unit: fallbackKey === "Mleko 1,5%" ? "ml" : "g" });
+          }
+        }
+        return res;
+      }
+
+      function calcMealNutrition(meal, scaleKey, isMountain) {
+        if (!meal || !Array.isArray(meal.ingredients)) {
+          return { kcal: meal ? (meal.kcalHC || 0) : 0, b: 0, t: 0, w: 0 };
+        }
+        let kcal = 0, b = 0, t = 0, w = 0, matched = 0;
+        meal.ingredients.forEach(ing => {
+          const entries = getScaledIngredientEntries(ing, scaleKey, isMountain);
+          entries.forEach(e => {
+            const food = FOOD_DB[e.item] || FOOD_DB[resolveFoodKey(e.item)];
+            if (!food) return;
+            matched++;
+            const mult = e.unit === "szt." ? e.qty : (e.qty / 100);
+            kcal += food.kcal * mult;
+            b += food.b * mult;
+            t += food.t * mult;
+            w += food.w * mult;
+          });
+        });
+        if (matched === 0) {
+          return { kcal: meal.kcalHC || 0, b: 0, t: 0, w: 0 };
+        }
+        return {
+          kcal: Math.round(kcal),
+          b: Math.round(b),
+          t: Math.round(t),
+          w: Math.round(w)
+        };
+      }
+
+      function calcDayNutrition(dayObj, scaleKey, isMountain, offMeals) {
+        const mealKeys = ["breakfast", "lunch", "dinner"];
+        let kcal = 0, b = 0, t = 0, w = 0;
+        mealKeys.forEach(mk => {
+          if (offMeals && offMeals[mk]) {
+            const offKcal = (OFF_PLAN_SIZES[offMeals[mk].size] || OFF_PLAN_SIZES.normal).kcal;
+            kcal += offKcal;
+            b += Math.round((offKcal * 0.22) / 4);
+            t += Math.round((offKcal * 0.30) / 9);
+            w += Math.round((offKcal * 0.48) / 4);
+          } else {
+            const meal = getActiveMealObj(dayObj, mk).meal;
+            const n = calcMealNutrition(meal, scaleKey, isMountain);
+            kcal += n.kcal;
+            b += n.b;
+            t += n.t;
+            w += n.w;
+          }
+        });
+        if (isMountain) {
+          // Paliwo na szlak (+350 kcal z lekkich węgli: banan + żel/daktyle)
+          kcal += 350;
+          b += 3;
+          t += 1;
+          w += 82;
+        }
+        return { kcal: Math.round(kcal), b: Math.round(b), t: Math.round(t), w: Math.round(w) };
+      }
 
       const DIET_VARIANTS = {
         1: {
@@ -1650,6 +1900,19 @@
         ["2027-03-08", "Tydzień 12: Regeneracja i Superkompensacja", "Siłownia FBW (Zestaw B – finał) + Pomiary M3", "Trening B (finał)", "fbwB", "HC", null, 6, 3, "Finał + M3"]
       ];
 
+      const EVENT_META_BY_DATE = {
+        "2026-12-26": { eventType: "longRun", distanceKm: 12, elevationM: 180, estMinutes: 75 },
+        "2027-01-03": { eventType: "longRun", distanceKm: 14, elevationM: 220, estMinutes: 88 },
+        "2027-01-09": { eventType: "trek", label: "Madera: Trekking górski #1", distanceKm: 11, elevationM: 650, estMinutes: 180 },
+        "2027-01-11": { eventType: "trek", label: "Madera: Trekking górski #2 (główny)", distanceKm: 15, elevationM: 950, estMinutes: 240 },
+        "2027-01-16": { eventType: "race", label: "Gdynia Ultra Way Winter Race — Szybka Sarna", distanceKm: 10, elevationM: 412, startTime: "13:00", estMinutes: 75 },
+        "2027-01-23": { eventType: "longRun", distanceKm: 18, elevationM: 320, estMinutes: 112 },
+        "2027-01-30": { eventType: "longRun", distanceKm: 20, elevationM: 420, estMinutes: 125 },
+        "2027-02-13": { eventType: "longRun", distanceKm: 22, elevationM: 500, estMinutes: 138 },
+        "2027-02-20": { eventType: "longRun", distanceKm: 25, elevationM: 600, estMinutes: 156 },
+        "2027-02-27": { eventType: "longRun", distanceKm: 28, elevationM: 720, estMinutes: 175 }
+      };
+
       const SCHEDULE = RAW_SCHEDULE.map((r, idx) => ({
         idx,
         date: r[0],
@@ -1661,7 +1924,8 @@
         oknoBase: r[6],
         variant: r[7],
         cycleDay: r[8],
-        note: r[9]
+        note: r[9],
+        eventMeta: EVENT_META_BY_DATE[r[0]] || null
       }));
       const SCHEDULE_MAP = {};
       SCHEDULE.forEach(d => { SCHEDULE_MAP[d.date] = d; });
@@ -1678,7 +1942,14 @@
             { id: "a4", name: "4. Ściąganie drążka wyciągu górnego do klatki", reps: "3x10–12", base: "52 kg", defaultSets: [{ w: "52 kg", r: "12" }, { w: "52 kg", r: "12" }, { w: "52 kg", r: "10" }] },
             { id: "a5", name: "5. Wznosy hantli bokiem stojąc", reps: "3x15", base: "10 kg x2", defaultSets: [{ w: "10 kg x2", r: "15" }, { w: "10 kg x2", r: "15" }, { w: "10 kg x2", r: "15" }] },
             { id: "a6", name: "6. Uginanie ramion z hantlami naprzemiennie", reps: "3x12", base: "10 kg x2", defaultSets: [{ w: "10 kg x2", r: "12" }, { w: "10 kg x2", r: "12" }, { w: "10 kg x2", r: "12" }] },
-            { id: "a7", name: "7. Pallof Press / Deska z odrywaniem kończyn", reps: "3x12/str. lub 3x45–60 s", base: "Deska 60 s", defaultSets: [{ w: "Masa ciała", r: "60 s" }, { w: "Masa ciała", r: "60 s" }, { w: "Masa ciała", r: "60 s" }] }
+            {
+              id: "a7", name: "7. Core: Deska / Pallof Press", reps: "3x45–60 s lub 3x12/str.", base: "Deska 60 s",
+              defaultSets: [{ w: "Masa ciała", r: "60 s" }, { w: "Masa ciała", r: "60 s" }, { w: "Masa ciała", r: "60 s" }],
+              variants: [
+                { id: "a7_plank", label: "Deska z odrywaniem", reps: "3x45–60 s", base: "Deska 60 s", defaultSets: [{ w: "Masa ciała", r: "60 s" }, { w: "Masa ciała", r: "60 s" }, { w: "Masa ciała", r: "60 s" }] },
+                { id: "a7_pallof", label: "Pallof Press", reps: "3x12/str.", base: "15 kg", defaultSets: [{ w: "15 kg", r: "12" }, { w: "15 kg", r: "12" }, { w: "15 kg", r: "12" }] }
+              ]
+            }
           ]
         },
         B: {
@@ -1686,7 +1957,14 @@
           subtitle: "Praca jednonóż pod podbiegi + podparcie pleców + Achilles",
           baseDate: "30.11",
           exercises: [
-            { id: "b1", name: "1. Przysiady bułgarskie / Step-Up na skrzynię", reps: "3x10–12/str.", base: "20 kg", defaultSets: [{ w: "20 kg", r: "12" }, { w: "20 kg", r: "12" }, { w: "20 kg", r: "10" }] },
+            {
+              id: "b1", name: "1. Nogi jednonóż: Bułgary / Step-Up", reps: "3x10–12/str.", base: "20 kg",
+              defaultSets: [{ w: "20 kg", r: "12" }, { w: "20 kg", r: "12" }, { w: "20 kg", r: "10" }],
+              variants: [
+                { id: "b1_bulgarian", label: "Przysiady bułgarskie", reps: "3x10–12/str.", base: "20 kg", defaultSets: [{ w: "20 kg", r: "12" }, { w: "20 kg", r: "12" }, { w: "20 kg", r: "10" }] },
+                { id: "b1_stepup", label: "Step-Up na skrzynię", reps: "3x10–12/str.", base: "20 kg", defaultSets: [{ w: "20 kg", r: "12" }, { w: "20 kg", r: "12" }, { w: "20 kg", r: "10" }] }
+              ]
+            },
             { id: "b2", name: "2. Wiosłowanie na maszynie siedząc z podparciem", reps: "3x10–12", base: "52 kg", defaultSets: [{ w: "52 kg", r: "12" }, { w: "52 kg", r: "12" }, { w: "52 kg", r: "10" }] },
             { id: "b3", name: "3. Wyciskanie hantli na ławce skośnej", reps: "3x10–12", base: "20–22,5 kg x2 (RIR 2)", defaultSets: [{ w: "20 kg x2", r: "12" }, { w: "22,5 kg x2", r: "10" }, { w: "22,5 kg x2", r: "10" }] },
             { id: "b4", name: "4. Wyciskanie hantli nad głowę siedząc z oparciem", reps: "3x10–12", base: "12,5–15 kg x2", defaultSets: [{ w: "12,5 kg x2", r: "12" }, { w: "15 kg x2", r: "10" }, { w: "15 kg x2", r: "10" }] },
@@ -1707,6 +1985,23 @@
         { title: "4. Pozycja dziecka", target: "Dekompresja lędźwi", duration: 45, cue: "Usiądź na piętach, wyciągnij ramiona daleko przed siebie na podłodze, opuść czoło do maty i rozluźnij dolne plecy." }
       ];
 
+      const DEFAULT_HR_ZONES = {
+        run: [
+          { zone: "Z1", name: "Regeneracja", min: 96, max: 115, cls: "card-sub" },
+          { zone: "Z2 (BC1)", name: "Baza tlenowa", min: 125, max: 144, cls: "callout callout-sky" },
+          { zone: "Z3", name: "Kros / Tempo", min: 146, max: 157, cls: "callout callout-amber" },
+          { zone: "Z4", name: "Próg / Podbiegi", min: 159, max: 173, cls: "callout callout-rose" },
+          { zone: "Z5", name: "Maksymalna / VO2max", min: 174, max: 192, cls: "callout callout-violet" }
+        ],
+        bike: [
+          { zone: "Z1", name: "Regeneracja", min: 90, max: 110, cls: "card-sub" },
+          { zone: "Z2", name: "Tlen / ERG", min: 115, max: 135, cls: "callout callout-sky" },
+          { zone: "Z3", name: "Tempo", min: 136, max: 150, cls: "callout callout-amber" },
+          { zone: "Z4", name: "Próg", min: 151, max: 165, cls: "callout callout-rose" },
+          { zone: "Z5", name: "Beztlenowa", min: 166, max: 182, cls: "callout callout-violet" }
+        ]
+      };
+
       const DEFAULT_STATE = {
         theme: "dark",
         modes: { gory: false, wakacje: false, refluks: false },
@@ -1725,12 +2020,14 @@
         cardioLogs: {},
         hydration: {},
         longRunChecklist: {},
+        gymSelectedVariant: { a7: "a7_plank", b1: "b1_bulgarian" },
         gymCurrentSets: {},
         gymExerciseLogs: {},
         gymSessionHistory: [],
         lastGymSummary: null,
         lastBackupAt: null,
         gymRestSettings: { default: 90, byExercise: {} },
+        hrZones: cloneObj(DEFAULT_HR_ZONES),
         shoppingChecked: {},
         customShopping: [],
         measurements: [
@@ -1745,12 +2042,124 @@
           thigh: 64,
           arm: 39,
           note: "Start przemiany (Marzec 2026)",
-          photos: { front: null, side: null, back: null }
+          photoIds: { front: null, side: null, back: null }
         },
         progressPhotos: []
       };
 
       function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
+
+      const PHOTO_CACHE = {};
+      const PhotoStore = {
+        dbName: "ultra_fbw_photos_db",
+        storeName: "photos",
+        _db: null,
+        open() {
+          if (this._db) return Promise.resolve(this._db);
+          return new Promise((resolve, reject) => {
+            if (typeof indexedDB === "undefined") { reject(new Error("IndexedDB unavailable")); return; }
+            const req = indexedDB.open(this.dbName, 1);
+            req.onupgradeneeded = ev => {
+              const db = ev.target.result;
+              if (!db.objectStoreNames.contains(this.storeName)) {
+                db.createObjectStore(this.storeName, { keyPath: "id" });
+              }
+            };
+            req.onsuccess = ev => { this._db = ev.target.result; resolve(this._db); };
+            req.onerror = ev => reject(ev.target.error || new Error("IDB open error"));
+          });
+        },
+        async put(id, dataUrl) {
+          if (!id) return;
+          if (!dataUrl) { delete PHOTO_CACHE[id]; return this.del(id); }
+          PHOTO_CACHE[id] = dataUrl;
+          try {
+            const db = await this.open();
+            return await new Promise((resolve, reject) => {
+              const tx = db.transaction(this.storeName, "readwrite");
+              tx.objectStore(this.storeName).put({ id, dataUrl, updatedAt: Date.now() });
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = ev => reject(ev.target.error);
+            });
+          } catch (e) { console.warn("IDB put fallback:", e); }
+        },
+        async del(id) {
+          if (!id) return;
+          delete PHOTO_CACHE[id];
+          try {
+            const db = await this.open();
+            return await new Promise((resolve) => {
+              const tx = db.transaction(this.storeName, "readwrite");
+              tx.objectStore(this.storeName).delete(id);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            });
+          } catch (e) {}
+        },
+        async getAllMap() {
+          try {
+            const db = await this.open();
+            return await new Promise((resolve) => {
+              const tx = db.transaction(this.storeName, "readonly");
+              const req = tx.objectStore(this.storeName).getAll();
+              req.onsuccess = () => {
+                const map = {};
+                (req.result || []).forEach(r => {
+                  if (r && r.id && r.dataUrl) {
+                    map[r.id] = r.dataUrl;
+                    PHOTO_CACHE[r.id] = r.dataUrl;
+                  }
+                });
+                resolve(map);
+              };
+              req.onerror = () => resolve(Object.assign({}, PHOTO_CACHE));
+            });
+          } catch (e) {
+            return Object.assign({}, PHOTO_CACHE);
+          }
+        }
+      };
+
+      function getPhotoSrc(photoId) {
+        return photoId ? (PHOTO_CACHE[photoId] || null) : null;
+      }
+
+      function normalizeCardioLogs(rawLogs) {
+        const out = {};
+        if (!rawLogs || typeof rawLogs !== "object") return out;
+        Object.keys(rawLogs).forEach(iso => {
+          const val = rawLogs[iso];
+          const arr = Array.isArray(val) ? val : (val && typeof val === "object" ? [val] : []);
+          const clean = arr.filter(Boolean).map((item, idx) => {
+            const shoe = item.shoe || "drop48";
+            let sport = item.sport || "";
+            if (!sport) {
+              if (shoe === "bike") sport = "bike";
+              else if (shoe === "swim") sport = "swim";
+              else sport = "run";
+            }
+            const km = item.km != null && item.km !== "" ? Number(item.km) : null;
+            const durationMin = item.durationMin != null && item.durationMin !== "" ? Number(item.durationMin) : null;
+            const elevM = item.elevM != null && item.elevM !== "" ? Number(item.elevM) : null;
+            const hr = item.hr != null && item.hr !== "" ? Number(item.hr) : null;
+            const rpe = item.rpe != null && item.rpe !== "" ? Number(item.rpe) : null;
+            return {
+              id: item.id || `act_${iso}_${idx}_${Math.floor(Math.random() * 10000)}`,
+              sport,
+              durationMin: isNaN(durationMin) ? null : durationMin,
+              km: isNaN(km) ? null : km,
+              elevM: isNaN(elevM) ? null : elevM,
+              hr: isNaN(hr) ? null : hr,
+              rpe: isNaN(rpe) ? null : rpe,
+              shoe,
+              achTol: item.achTol || "",
+              note: String(item.note || "").trim()
+            };
+          });
+          if (clean.length > 0) out[iso] = clean;
+        });
+        return out;
+      }
 
       function normalizeState(parsed) {
         const m = Object.assign(cloneObj(DEFAULT_STATE), parsed || {});
@@ -1768,13 +2177,22 @@
         m.healthCheckins = (parsed && parsed.healthCheckins && typeof parsed.healthCheckins === "object") ? parsed.healthCheckins : {};
         m.planBLogs = (parsed && parsed.planBLogs && typeof parsed.planBLogs === "object") ? parsed.planBLogs : {};
         m.trainingSwaps = (parsed && parsed.trainingSwaps && typeof parsed.trainingSwaps === "object") ? parsed.trainingSwaps : {};
-        m.deloadDays = (parsed && parsed.deloadDays && typeof parsed.deloadDays === "object") ? parsed.deloadDays : {};
+
+        // Normalize deloadDays (migrate legacy boolean true -> "gym" or "run")
+        const rawDeload = (parsed && parsed.deloadDays && typeof parsed.deloadDays === "object") ? parsed.deloadDays : {};
+        m.deloadDays = {};
+        Object.keys(rawDeload).forEach(k => {
+          if (rawDeload[k] === true) m.deloadDays[k] = "gym";
+          else if (typeof rawDeload[k] === "string" && rawDeload[k]) m.deloadDays[k] = rawDeload[k];
+        });
+
         m.offPlanMeals = (parsed && parsed.offPlanMeals && typeof parsed.offPlanMeals === "object") ? parsed.offPlanMeals : {};
         m.recipeSwaps = (parsed && parsed.recipeSwaps && typeof parsed.recipeSwaps === "object") ? parsed.recipeSwaps : {};
         m.dislikedMeals = (parsed && parsed.dislikedMeals && typeof parsed.dislikedMeals === "object") ? parsed.dislikedMeals : {};
-        m.cardioLogs = (parsed && parsed.cardioLogs && typeof parsed.cardioLogs === "object") ? parsed.cardioLogs : {};
+        m.cardioLogs = normalizeCardioLogs(parsed && parsed.cardioLogs);
         m.hydration = (parsed && parsed.hydration && typeof parsed.hydration === "object") ? parsed.hydration : {};
         m.longRunChecklist = (parsed && parsed.longRunChecklist && typeof parsed.longRunChecklist === "object") ? parsed.longRunChecklist : {};
+        m.gymSelectedVariant = Object.assign({ a7: "a7_plank", b1: "b1_bulgarian" }, parsed && parsed.gymSelectedVariant || {});
         m.gymCurrentSets = (parsed && parsed.gymCurrentSets && typeof parsed.gymCurrentSets === "object") ? parsed.gymCurrentSets : {};
 
         if (Array.isArray(m.gymCurrentSets.a1)) {
@@ -1786,22 +2204,72 @@
             return isOld ? Object.assign({}, set, { w: "212,5 kg" }) : set;
           });
         }
+        // Migrate legacy a7 / b1 currentSets to sub-variants
+        if (Array.isArray(m.gymCurrentSets.a7) && !Array.isArray(m.gymCurrentSets.a7_plank)) {
+          m.gymCurrentSets.a7_plank = cloneObj(m.gymCurrentSets.a7);
+        }
+        if (Array.isArray(m.gymCurrentSets.b1) && !Array.isArray(m.gymCurrentSets.b1_bulgarian)) {
+          m.gymCurrentSets.b1_bulgarian = cloneObj(m.gymCurrentSets.b1);
+        }
 
         m.gymExerciseLogs = (parsed && parsed.gymExerciseLogs && typeof parsed.gymExerciseLogs === "object") ? parsed.gymExerciseLogs : {};
+        if (Array.isArray(m.gymExerciseLogs.a7) && !Array.isArray(m.gymExerciseLogs.a7_plank)) {
+          m.gymExerciseLogs.a7_plank = cloneObj(m.gymExerciseLogs.a7);
+        }
+        if (Array.isArray(m.gymExerciseLogs.b1) && !Array.isArray(m.gymExerciseLogs.b1_bulgarian)) {
+          m.gymExerciseLogs.b1_bulgarian = cloneObj(m.gymExerciseLogs.b1);
+        }
+
         m.gymSessionHistory = Array.isArray(parsed && parsed.gymSessionHistory) ? parsed.gymSessionHistory : (Array.isArray(parsed && parsed.gymHistory) ? parsed.gymHistory : []);
         m.lastGymSummary = parsed && parsed.lastGymSummary && typeof parsed.lastGymSummary === "object" ? parsed.lastGymSummary : null;
         m.lastBackupAt = parsed && parsed.lastBackupAt ? parsed.lastBackupAt : null;
         m.gymRestSettings = Object.assign({ default: 90, byExercise: {} }, parsed && parsed.gymRestSettings || {});
         if (!m.gymRestSettings.byExercise || typeof m.gymRestSettings.byExercise !== "object") m.gymRestSettings.byExercise = {};
+
+        m.hrZones = Object.assign(cloneObj(DEFAULT_HR_ZONES), parsed && parsed.hrZones || {});
+        if (!Array.isArray(m.hrZones.run) || m.hrZones.run.length < 5) m.hrZones.run = cloneObj(DEFAULT_HR_ZONES.run);
+        if (!Array.isArray(m.hrZones.bike) || m.hrZones.bike.length < 5) m.hrZones.bike = cloneObj(DEFAULT_HR_ZONES.bike);
+
         m.shoppingChecked = (parsed && parsed.shoppingChecked && typeof parsed.shoppingChecked === "object") ? parsed.shoppingChecked : {};
         m.customShopping = Array.isArray(parsed && parsed.customShopping) ? parsed.customShopping : [];
         if (!Array.isArray(m.measurements) || m.measurements.length === 0) m.measurements = cloneObj(DEFAULT_STATE.measurements);
         m.gelCalc = Object.assign({ minutes: 120, carbsPerHour: 45 }, parsed && parsed.gelCalc || {});
+
         m.startBaseline = Object.assign(cloneObj(DEFAULT_STATE.startBaseline), parsed && parsed.startBaseline || {});
-        m.startBaseline.photos = Object.assign({ front: null, side: null, back: null }, m.startBaseline.photos || {});
-        m.progressPhotos = Array.isArray(parsed && parsed.progressPhotos) ? parsed.progressPhotos : [];
+        m.startBaseline.photoIds = Object.assign({ front: null, side: null, back: null }, m.startBaseline.photoIds || {});
+        // Stage any legacy inline base64 photos into PHOTO_CACHE (and remove from state object before saving to localStorage)
+        if (m.startBaseline.photos && typeof m.startBaseline.photos === "object") {
+          ["front", "side", "back"].forEach(pose => {
+            const val = m.startBaseline.photos[pose];
+            if (val && typeof val === "string" && val.startsWith("data:")) {
+              const pid = `base_${pose}`;
+              PHOTO_CACHE[pid] = val;
+              m.startBaseline.photoIds[pose] = pid;
+            }
+          });
+          delete m.startBaseline.photos;
+        }
+
+        const rawPhotos = Array.isArray(parsed && parsed.progressPhotos) ? parsed.progressPhotos : [];
+        m.progressPhotos = rawPhotos.map((p, idx) => {
+          const entryId = p.id || `ph-${Date.now()}-${idx}`;
+          const photoIds = Object.assign({ front: null, side: null, back: null }, p.photoIds || {});
+          if (p.photos && typeof p.photos === "object") {
+            ["front", "side", "back"].forEach(pose => {
+              const val = p.photos[pose];
+              if (val && typeof val === "string" && val.startsWith("data:")) {
+                const pid = `${entryId}_${pose}`;
+                PHOTO_CACHE[pid] = val;
+                photoIds[pose] = pid;
+              }
+            });
+          }
+          return { id: entryId, date: p.date || "2026-12-08", label: p.label || "", photoIds };
+        });
         return m;
       }
+
+      let stateLoadCorrupted = false;
 
       function loadState() {
         try {
@@ -1812,13 +2280,25 @@
               if (leg) { raw = leg; break; }
             }
           }
-          return raw ? normalizeState(JSON.parse(raw)) : cloneObj(DEFAULT_STATE);
+          if (!raw) return cloneObj(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return normalizeState(parsed);
         } catch (e) {
+          console.error("Błąd odczytu localStorage:", e);
+          stateLoadCorrupted = true;
+          try {
+            const broken = localStorage.getItem(STORAGE_KEY);
+            if (broken) localStorage.setItem("ultra_fbw_corrupted_backup", broken);
+          } catch (e2) {}
           return cloneObj(DEFAULT_STATE);
         }
       }
 
       function saveState() {
+        if (stateLoadCorrupted) {
+          if (typeof showToast === "function") showToast("⚠️ Zablokowano nadpisanie uszkodzonych danych — najpierw eksportuj lub zresetuj.");
+          return;
+        }
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
@@ -1856,6 +2336,10 @@
         warmupOpen: false,
         sessionHistOpen: false,
         openExHist: {},
+        openDeloadPicker: false,
+        reportMonth: initialDate.slice(0, 7),
+        hrZoneTab: "run",
+        editingHrZones: false,
         activeDietVar: 1,
         dietPreviewCarb: "HC",
         shopCombineMode: false,
@@ -2016,6 +2500,69 @@
         return wl.startsWith("Tydzień 4:") || wl.startsWith("Tydzień 8:") || wl.startsWith("Tydzień 12:");
       }
 
+      function calcActivityLoad(entry) {
+        if (!entry) return 0;
+        const rpe = Number(entry.rpe) || 5;
+        let dur = Number(entry.durationMin) || 0;
+        if (dur <= 0 && Number(entry.km) > 0) {
+          const km = Number(entry.km);
+          dur = Math.round(km * (entry.sport === "bike" ? 2.5 : entry.sport === "swim" ? 20 : entry.sport === "trek" ? 12 : 6.2));
+        }
+        return Math.round(dur * rpe);
+      }
+
+      function getRecoveryTrend(refIso) {
+        const ref = SCHEDULE_MAP[refIso] || SCHEDULE[0];
+        const last7 = [];
+        for (let i = 0; i < 7; i++) {
+          const iso = shiftIsoDate(ref.date, -i);
+          if (SCHEDULE_MAP[iso]) last7.push(iso);
+        }
+        let achSum = 0, backSum = 0, stomSum = 0, engSum = 0, chkDays = 0;
+        let load7 = 0, elev7 = 0;
+        last7.forEach(iso => {
+          const hc = state.healthCheckins[iso];
+          if (hc) {
+            chkDays++;
+            achSum += Number(hc.achilles) || 1;
+            backSum += Number(hc.back) || 1;
+            stomSum += Number(hc.stomach) || 1;
+            engSum += Number(hc.energy) || 1;
+          }
+          const acts = state.cardioLogs[iso] || [];
+          acts.forEach(a => {
+            load7 += calcActivityLoad(a);
+            elev7 += Number(a.elevM) || 0;
+          });
+        });
+
+        const rhrMeas = (state.measurements || [])
+          .filter(m => m.rhr != null && m.date <= ref.date)
+          .sort((a, b) => b.date.localeCompare(a.date));
+        const latestRhr = rhrMeas[0] ? Number(rhrMeas[0].rhr) : null;
+        const prevRhr = rhrMeas[1] ? Number(rhrMeas[1].rhr) : null;
+        const rhrDelta = (latestRhr !== null && prevRhr !== null) ? (latestRhr - prevRhr) : 0;
+
+        const avgEnergy = chkDays ? (engSum / chkDays) : 1;
+        const avgAch = chkDays ? (achSum / chkDays) : 1;
+
+        let level = "good";
+        let label = "🟢 Regeneracja: Dobra";
+        let summary = `Obciążenie 7d: ${load7} pkt · przewyższenia: +${elev7} m D+.`;
+        if (rhrDelta >= 5 || avgEnergy >= 2.1 || load7 >= 2200) {
+          level = "low";
+          label = "🛑 Regeneracja: Przeciążenie (Deload ogólny)";
+          summary = `Wysokie skumulowane zmęczenie (7d: ${load7} pkt${rhrDelta >= 5 ? `, RHR +${rhrDelta} bpm` : ""}). Rozważ pełny odpoczynek lub lekki dzień.`;
+        } else if (rhrDelta >= 3 || avgEnergy >= 1.5 || avgAch >= 1.5 || load7 >= 1500) {
+          level = "mid";
+          label = "🟡 Regeneracja: Umiarkowana";
+          summary = `Obciążenie 7d: ${load7} pkt (+${elev7} m D+)${latestRhr ? ` · RHR: ${latestRhr} bpm` : ""}. Pilnuj snu i nawodnienia.`;
+        } else if (latestRhr) {
+          summary += ` RHR: ${latestRhr} bpm.`;
+        }
+        return { level, label, summary, load7, elev7, latestRhr, rhrDelta, avgEnergy, avgAch };
+      }
+
       function getReadinessStatus(refIso) {
         const ref = SCHEDULE_MAP[refIso] || SCHEDULE[0];
         const last7 = [];
@@ -2024,25 +2571,37 @@
           if (SCHEDULE_MAP[iso]) last7.push(iso);
         }
 
-        // 1. Bramka Biegowa (Achilles) — niezależna od siłowni
-        let maxAch = 1, achDays = 0, altraKm7 = 0;
+        // 1. Bramka Biegowa (Achilles) — rozdzielona od monitoringu sprzętu
+        let maxAch = 1, achDays = 0, altraKm7 = 0, bikeAchWorse = false;
         last7.forEach(iso => {
           const hc = state.healthCheckins[iso];
           if (hc && hc.achilles >= 2) {
             achDays++;
             if (hc.achilles > maxAch) maxAch = hc.achilles;
           }
-          const cl = state.cardioLogs[iso];
-          if (cl && cl.shoe === "altra") altraKm7 += Number(cl.km) || 0;
+          const acts = state.cardioLogs[iso] || [];
+          acts.forEach(cl => {
+            if (cl.shoe === "altra" && (cl.sport === "run" || cl.sport === "trek")) altraKm7 += Number(cl.km) || 0;
+            if (cl.sport === "bike" && cl.achTol === "worse") bikeAchWorse = true;
+          });
         });
 
-        let runStatus = { level: "ok", badge: "badge-lc", title: "🟢 Bieg: Zielone światło", detail: "Achilles/kostka spokojne w ostatnich 7 dniach. Trzymaj buty 4–8 mm i kadencję 162–168." };
+        const deloadMode = state.deloadDays[ref.date] || (isDeloadWeek(ref) ? "run" : null);
+
+        let runStatus = { level: "ok", badge: "badge-lc", title: "🟢 Bieg: Zielone światło", detail: "Achilles/kostka spokojne w ost. 7 dniach. Trzymaj buty 4–8 mm i kadencję 162–168." };
         if (maxAch === 3) {
-          runStatus = { level: "stop", badge: "badge-hc", title: "🛑 Bieg: Wstrzymaj objętość", detail: "Zgłoszono ból Achillesa/kostki w ost. 7 dniach. Zamień biegi na rower Z1/Z2 lub basen, niezależnie od postępów na siłowni." };
+          runStatus = {
+            level: "stop", badge: "badge-hc", title: "🛑 Bieg: Wstrzymaj objętość",
+            detail: bikeAchWorse
+              ? "Ból Achillesa (3/3) oraz pogorszenie po rowerze — wybierz basen lub pełny odpoczynek."
+              : "Ból Achillesa (3/3) w ost. 7 dniach. Wstrzymaj biegi; jeśli testujesz spokojny rower Z1/Z2, oceń tolerancję (w trakcie / po / rano)."
+          };
+        } else if (deloadMode === "run" || deloadMode === "full") {
+          runStatus = { level: "warn", badge: "badge-sky", title: "🏃 Deload biegowy", detail: "Tydzień lub dzień odciążenia biegowego: zmniejsz objętość o 30–40%, bez podbiegów i akcentów." };
         } else if (maxAch === 2) {
-          runStatus = { level: "warn", badge: "badge-mc", title: "🟡 Bieg: Ostrożnie (Achilles)", detail: `Sztywność w ${achDays} dniu/dniach ost. 7 dni. Nie zwiększaj kilometrażu; mocne akcenty zamień na trenażer Z2.` };
+          runStatus = { level: "warn", badge: "badge-mc", title: "🟡 Bieg: Ostrożnie (Achilles)", detail: `Sztywność w ${achDays} dniu/dniach ost. 7 dni. Nie zwiększaj kilometrażu i monitoruj reakcję ścięgna po treningu i rano.` };
         } else if (altraKm7 > 0) {
-          runStatus = { level: "warn", badge: "badge-mc", title: "🟡 Bieg: Uwaga na 0 mm", detail: `Zalogowano ${altraKm7.toFixed(1)} km w Altra Olympus 6 (0 mm) w ost. 7 dniach — monitoruj poranną sztywność.` };
+          runStatus = { level: "ok", badge: "badge-sky", title: "👟 Monitoring 0 mm (Altra)", detail: `Zalogowano ${altraKm7.toFixed(1)} km w Altra Olympus 6 (0 mm) w ost. 7 dniach — obserwuj poranną sztywność Achillesa.` };
         }
 
         // 2. Status Siłowy (FBW) — niezależny od biegania
@@ -2060,15 +2619,16 @@
         });
 
         let gymStatus = { level: "ok", badge: "badge-lc", title: "🟢 Siłownia: Gotowy", detail: "Lędźwie i energia OK. Możesz progresować wg zasady RIR 2." };
-        if (isDeloadWeek(ref) || state.deloadDays[ref.date]) {
-          gymStatus = { level: "warn", badge: "badge-sky", title: "🛡️ Siłownia: Deload", detail: "Tydzień odciążenia (T4/T8/T12) lub deload dnia: zrób 2 serie zamiast 3 lub zdejmij 10–15% ciężaru." };
+        if (deloadMode === "gym" || deloadMode === "full") {
+          gymStatus = { level: "warn", badge: "badge-sky", title: "🏋️ Deload siłowy", detail: "Zrób 2 serie zamiast 3 lub zdejmij 10–15% ciężaru bazowego (bez bicia rekordów)." };
         } else if (gymPain || maxBack === 3) {
           gymStatus = { level: "stop", badge: "badge-hc", title: "🛑 Siłownia: Ogranicz obciążenie", detail: "Zgłoszono ból w ćwiczeniu lub lędźwiach (ost. 7 dni). Zdejmij ciężar, pomiń bolesny ruch i zrób Cool-down." };
         } else if (gymTooHard || maxBack === 2 || maxEnergy >= 2) {
-          gymStatus = { level: "warn", badge: "badge-mc", title: "🟡 Siłownia: Utrzymaj / Lżej", detail: "Większe zmęczenie lub napięte lędźwie. Utrzymaj obecne ciężary (nie dokładaj) lub użyj trybu Deload." };
+          gymStatus = { level: "warn", badge: "badge-mc", title: "🟡 Siłownia: Utrzymaj / Lżej", detail: "Większe zmęczenie lub napięte lędźwie. Utrzymaj obecne ciężary lub wybierz Deload siłowy." };
         }
 
-        return { run: runStatus, gym: gymStatus };
+        const recTrend = getRecoveryTrend(refIso);
+        return { run: runStatus, gym: gymStatus, recovery: recTrend };
       }
 
       function getEffectiveCarb(dayObj) {
@@ -2518,13 +3078,17 @@
         blockSpecs.forEach(spec => {
           const days = getCookingBlockDays(spec.startDate);
           days.forEach(dayObj => {
+            const effDay = getEffectiveDay(dayObj);
+            const effCarb = getEffectiveCarb(effDay);
+            const dayScale = state.modes.gory ? "HC" : effCarb.scale;
+
             mealKeys.forEach(mk => {
-              const { meal } = getActiveMealObj(dayObj, mk);
+              const { meal } = getActiveMealObj(effDay, mk);
               if (!meal || !Array.isArray(meal.ingredients)) return;
               meal.ingredients.forEach(ing => {
                 if (!ing.shop) return;
-                const list = Array.isArray(ing.shop) ? ing.shop : [ing.shop];
-                list.forEach(s => {
+                const entries = getScaledIngredientEntries(ing, dayScale, state.modes.gory);
+                entries.forEach(s => {
                   const key = `${s.item}__${s.unit}`;
                   if (!totals[key]) {
                     totals[key] = { item: s.item, qty: 0, unit: s.unit, tags: {} };
@@ -2666,32 +3230,67 @@
         `;
       }
 
-      function getShoeStats() {
-        let drop48 = 0, altra = 0, bike = 0, swim = 0;
-        Object.values(state.cardioLogs).forEach(c => {
-          const km = Number(c.km) || 0;
-          if (c.shoe === "drop48") drop48 += km;
-          else if (c.shoe === "altra") altra += km;
-          else if (c.shoe === "bike") bike += km;
-          else if (c.shoe === "swim") swim += km;
+      function getDisciplineStatsForDates(dateList) {
+        let runKm = 0, bikeKm = 0, swimKm = 0, trekKm = 0;
+        let drop48Km = 0, altraKm = 0, elevM = 0, durationMin = 0, load = 0, count = 0;
+        dateList.forEach(iso => {
+          const acts = state.cardioLogs[iso] || [];
+          acts.forEach(c => {
+            count++;
+            const km = Number(c.km) || 0;
+            if (c.sport === "bike") bikeKm += km;
+            else if (c.sport === "swim") swimKm += km;
+            else if (c.sport === "trek") trekKm += km;
+            else runKm += km;
+
+            if (c.shoe === "drop48" && (c.sport === "run" || c.sport === "trek")) drop48Km += km;
+            if (c.shoe === "altra" && (c.sport === "run" || c.sport === "trek")) altraKm += km;
+
+            elevM += Number(c.elevM) || 0;
+            durationMin += Number(c.durationMin) || 0;
+            load += calcActivityLoad(c);
+          });
         });
         return {
-          drop48: Math.round(drop48 * 10) / 10,
-          altra: Math.round(altra * 10) / 10,
-          bike: Math.round(bike * 10) / 10,
-          swim: Math.round(swim * 10) / 10
+          count,
+          runKm: Math.round(runKm * 10) / 10,
+          bikeKm: Math.round(bikeKm * 10) / 10,
+          swimKm: Math.round(swimKm * 10) / 10,
+          trekKm: Math.round(trekKm * 10) / 10,
+          drop48Km: Math.round(drop48Km * 10) / 10,
+          altraKm: Math.round(altraKm * 10) / 10,
+          elevM: Math.round(elevM),
+          durationMin: Math.round(durationMin),
+          load: Math.round(load)
         };
       }
 
+      function getShoeStats() {
+        return getDisciplineStatsForDates(Object.keys(state.cardioLogs || {}));
+      }
+
       function getLongRunChecklistItems(dayObj) {
+        const meta = dayObj && dayObj.eventMeta;
+        if (meta && meta.eventType === "race") {
+          return [
+            `🏁 Trasa zawodów: ${meta.distanceKm} km+ · ~${meta.elevationM} m D+ · start ${meta.startTime || "13:00"} (szac. ~${meta.estMinutes} min)`,
+            "⚡ Żele / paliwo: 1–2 żele lub musy (1. żel w 35–40. min, ~30–40 g W/h)",
+            "💧 Nawodnienie: 500 ml wody z elektrolitami przed startem + na trasę",
+            "🛡️ Posiłek przed startem (13:00): zjedz najpóźniej do 10:00–10:30 (2,5–3 h odstępu pod refluks)",
+            "👟 Buty: Altra Experience Wild 3+ (4–8 mm) zawiązane na węzeł biegacza (runner's loop)"
+          ];
+        }
         const match = String(dayObj.training).match(/(\d+)\s*km/i);
-        const km = match ? Number(match[1]) : 16;
-        const estMin = Math.round(km * 6.2);
+        const km = (meta && meta.distanceKm) || (match ? Number(match[1]) : 16);
+        const elev = (meta && meta.elevationM) || 0;
+        const estMin = (meta && meta.estMinutes) || Math.round(km * 6.2);
         const gels = km >= 16 ? Math.max(1, Math.round(((estMin / 60) * 40) / 25)) : 0;
         const items = [
-          km >= 16 ? `⚡ Żele energetyczne: spakuj ${gels} szt. (pierwszy w 35–40. min)` : "🍌 Mała przekąska lub 1 żel awaryjny (trasa < 16 km)",
+          km >= 16
+            ? `⚡ Żele energetyczne (${km} km${elev ? ` · ~${elev} m D+` : ""}): spakuj ${gels} szt. (pierwszy w 35–40. min)`
+            : `🍌 Mała przekąska lub 1 żel awaryjny (${km} km${elev ? ` · ~${elev} m D+` : ""})`,
           `💧 Woda + elektrolity: min. ${Math.round((estMin / 60) * 550)} ml na trasę`,
-          "👟 Buty z dropem 4–8 mm (Altra Olympus 6 zostają w domu)",
+          "👟 Buty z dropem 4–8 mm (Altra Experience Wild 3+ — po 0 mm monitoruj sztywność Achillesa)",
           "🛡️ Posiłek przed biegiem min. 2,5–3 h wcześniej (ochrona refluksu)"
         ];
         if (km >= 25) {
@@ -2704,7 +3303,7 @@
         const ref = SCHEDULE_MAP[refIso] || SCHEDULE[0];
         const weekPrefix = ref.weekLabel.split(":")[0];
         const weekDays = SCHEDULE.filter(d => d.weekLabel.startsWith(weekPrefix));
-        let done = 0, planB = 0, offPlan = 0, alerts = 0, kmTotal = 0, waterSum = 0;
+        let done = 0, planB = 0, offPlan = 0, alerts = 0, waterSum = 0, waterDays = 0;
 
         weekDays.forEach(d => {
           if (state.completedDays[d.date]) done++;
@@ -2712,9 +3311,14 @@
           if (state.offPlanMeals[d.date]) offPlan += Object.keys(state.offPlanMeals[d.date]).length;
           const hc = state.healthCheckins[d.date];
           if (hc && (hc.achilles >= 2 || hc.back >= 2 || hc.stomach >= 2)) alerts++;
-          if (state.cardioLogs[d.date]) kmTotal += Number(state.cardioLogs[d.date].km) || 0;
-          waterSum += (state.hydration[d.date] && state.hydration[d.date].ml) || 0;
+          const wMl = (state.hydration[d.date] && Number(state.hydration[d.date].ml)) || 0;
+          if (wMl > 0) {
+            waterSum += wMl;
+            waterDays++;
+          }
         });
+
+        const disc = getDisciplineStatsForDates(weekDays.map(d => d.date));
 
         return {
           weekName: weekPrefix,
@@ -2723,8 +3327,65 @@
           planB,
           offPlan,
           alerts,
-          kmTotal: Math.round(kmTotal * 10) / 10,
-          avgWater: weekDays.length ? Math.round(waterSum / weekDays.length) : 0
+          disc,
+          avgWater: waterDays > 0 ? Math.round(waterSum / waterDays) : 0,
+          waterDays
+        };
+      }
+
+      function getMonthlyReport(monthKey) {
+        const daysInMonth = SCHEDULE.filter(d => d.date.startsWith(monthKey));
+        const dates = daysInMonth.map(d => d.date);
+        const done = daysInMonth.filter(d => !!state.completedDays[d.date]).length;
+        const disc = getDisciplineStatsForDates(dates);
+
+        const sessions = (state.gymSessionHistory || []).filter(s => s.date && s.date.startsWith(monthKey));
+        const fbwA = sessions.filter(s => s.set === "A").length;
+        const fbwB = sessions.filter(s => s.set === "B").length;
+
+        let alerts = 0, waterSum = 0, waterDays = 0;
+        daysInMonth.forEach(d => {
+          const hc = state.healthCheckins[d.date];
+          if (hc && (hc.achilles >= 2 || hc.back >= 2 || hc.stomach >= 2)) alerts++;
+          const wMl = (state.hydration[d.date] && Number(state.hydration[d.date].ml)) || 0;
+          if (wMl > 0) { waterSum += wMl; waterDays++; }
+        });
+
+        const sortedMeas = (state.measurements || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+        const monthEndIso = monthKey + "-31";
+        const monthStartIso = monthKey + "-01";
+        const upToEnd = sortedMeas.filter(m => m.date <= monthEndIso);
+        const beforeMonth = sortedMeas.filter(m => m.date < monthStartIso);
+        const inMonth = sortedMeas.filter(m => m.date >= monthStartIso && m.date <= monthEndIso);
+
+        const endMeas = upToEnd[upToEnd.length - 1] || null;
+        const startMeas = beforeMonth[beforeMonth.length - 1] || inMonth[0] || null;
+        const weightDelta = (endMeas && startMeas && endMeas.id !== startMeas.id)
+          ? Math.round((endMeas.weight - startMeas.weight) * 10) / 10
+          : null;
+
+        const waistUpToEnd = upToEnd.filter(m => m.waistNarrow != null);
+        const waistBefore = beforeMonth.filter(m => m.waistNarrow != null);
+        const endW = waistUpToEnd[waistUpToEnd.length - 1] || null;
+        const startW = waistBefore[waistBefore.length - 1] || waistUpToEnd[0] || null;
+        const waistDelta = (endW && startW && endW.id !== startW.id)
+          ? Math.round((endW.waistNarrow - startW.waistNarrow) * 10) / 10
+          : null;
+
+        return {
+          monthKey,
+          totalDays: daysInMonth.length,
+          done,
+          fbwTotal: sessions.length,
+          fbwA,
+          fbwB,
+          disc,
+          alerts,
+          avgWater: waterDays > 0 ? Math.round(waterSum / waterDays) : 0,
+          waterDays,
+          endWeight: endMeas ? endMeas.weight : null,
+          weightDelta,
+          waistDelta
         };
       }
 
@@ -2799,11 +3460,11 @@
         const checkin = Object.assign({ achilles: 1, back: 1, stomach: 1, energy: 1 }, state.healthCheckins[day.date] || {});
         const hasHealthAlert = checkin.achilles >= 2 || checkin.back >= 2 || checkin.stomach >= 2 || checkin.energy >= 2;
         const readiness = getReadinessStatus(day.date);
-        const isDeloadToday = isDeloadWeek(day) || !!state.deloadDays[day.date];
+        const dayDeloadType = state.deloadDays[day.date] || (isDeloadWeek(day) ? "run" : null);
         const sameWeekCandidates = SCHEDULE.filter(d => d.weekLabel === day.weekLabel && d.date !== day.date && !state.completedDays[d.date]);
         const planB = state.planBLogs[day.date] || null;
         const offMeals = state.offPlanMeals[day.date] || {};
-        const cLog = state.cardioLogs[day.date] || null;
+        const cLogs = Array.isArray(state.cardioLogs[day.date]) ? state.cardioLogs[day.date] : [];
 
         const hyd = state.hydration[day.date] || { ml: 0, elec: 0 };
         const waterGoal = (day.type === "bike" || day.type === "longRun" || state.modes.gory) ? 3000 : 2500;
@@ -2811,18 +3472,8 @@
 
         const mealKeys = ["breakfast", "lunch", "dinner"];
         const mealNames = { breakfast: "Śniadanie", lunch: "Obiad", dinner: "Kolacja" };
-        let totalKcal = 0;
-        mealKeys.forEach((mk, idx) => {
-          if (offMeals[mk]) {
-            totalKcal += (OFF_PLAN_SIZES[offMeals[mk].size] || OFF_PLAN_SIZES.normal).kcal;
-          } else {
-            const activeMeal = getActiveMealObj(day, mk).meal;
-            let k = Math.round(activeMeal.kcalHC * (state.modes.gory ? 1.0 : carbInfo.factor));
-            if (state.modes.gory && (idx === 0 || idx === 1)) k += 200;
-            totalKcal += k;
-          }
-        });
-        if (state.modes.gory) totalKcal += 350;
+        const dayNutr = calcDayNutrition(day, scaleKey, state.modes.gory, offMeals);
+        const totalKcal = dayNutr.kcal;
 
         return `
           <div class="card stack-sm">
@@ -2869,17 +3520,33 @@
                 </div>
               </div>
             `).join("")}
-            ${checkin.achilles >= 2 ? `<div class="callout callout-amber xs">⚠️ <b>Achilles:</b> zamień dzisiejszy bieg na spokojny rower Z1/Z2 lub odpoczynek, unikaj podbiegów i butów 0 mm.</div>` : ""}
+            ${checkin.achilles >= 2 ? `<div class="callout callout-amber xs">⚠️ <b>Achilles:</b> wstrzymaj akcenty biegowe i podbiegi. Jeśli wybierasz rower lub basen, zapisz poniżej tolerancję ścięgna (w trakcie / po / rano).</div>` : ""}
             ${checkin.back >= 2 ? `<div class="callout callout-amber xs">⚠️ <b>Lędźwie:</b> na siłowni pilnuj oparcia pleców, zero ćwiczeń stojących ze sztangą, zrób 7-etapowy Cool-down.</div>` : ""}
             ${checkin.stomach >= 2 ? `<div class="callout callout-violet xs">⚠️ <b>Żołądek:</b> trzymaj 4 mniejsze porcje, zero czosnku/cebuli/kawy na czczo i 3 h odstępu przed wysiłkiem.</div>` : ""}
-            ${checkin.energy >= 2 ? `<div class="callout callout-amber xs">⚠️ <b>Sen / Energia:</b> niższa regeneracja — unikaj bicia rekordów, skróć objętość lub użyj przycisku Deload poniżej.</div>` : ""}
-            ${hasHealthAlert ? `
-              <button type="button" class="btn btn-sm btn-amber" onclick="applyLightDayDeload('${day.date}')">⚡ Zastosuj lżejszy dzień / Deload (1 klik)</button>
+            ${checkin.energy >= 2 ? `<div class="callout callout-amber xs">⚠️ <b>Sen / Energia:</b> niższa regeneracja — wybierz Deload siłowy, biegowy lub ogólny poniżej.</div>` : ""}
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-sm ${hasHealthAlert ? "btn-amber" : ""}" style="flex:1;" onclick="toggleDeloadPicker()">🛡️ Wybierz tryb Deload (Bieg / Siła / Ogólny)</button>
+              ${state.deloadDays[day.date] ? `<button type="button" class="btn btn-sm btn-danger" onclick="clearDeloadDay('${day.date}')">Wyłącz</button>` : ""}
+            </div>
+            ${ui.openDeloadPicker ? `
+              <div class="card-sub stack-sm" style="border-color:var(--sky-bd);">
+                <div class="label-xs" style="color:var(--sky);">Rozróżnij typ odciążenia na ${fmtShortDate(day.date)}:</div>
+                <div class="grid-3">
+                  <button type="button" class="btn btn-sm ${state.deloadDays[day.date] === "run" ? "btn-sky" : ""}" onclick="applyDeloadType('${day.date}','run')">🏃 Biegowy</button>
+                  <button type="button" class="btn btn-sm ${state.deloadDays[day.date] === "gym" ? "btn-sky" : ""}" onclick="applyDeloadType('${day.date}','gym')">🏋️ Siłowy</button>
+                  <button type="button" class="btn btn-sm ${state.deloadDays[day.date] === "full" ? "btn-sky" : ""}" onclick="applyDeloadType('${day.date}','full')">🔋 Ogólny</button>
+                </div>
+                <div class="xs muted"><b>Biegowy:</b> −30–40% objętości / zamiana akcentu • <b>Siłowy:</b> 2 serie lub −15% ciężaru • <b>Ogólny:</b> pełna regeneracja + LC.</div>
+              </div>
             ` : ""}
           </div>
 
           <div class="card stack-sm">
-            <div class="label-xs" style="color:var(--sky);">Rozdzielona Gotowość (Siła ≠ Bieg)</div>
+            <div class="row">
+              <div class="label-xs" style="color:var(--sky);">Rozdzielona Gotowość &amp; Trend 7d</div>
+              <span class="badge ${readiness.recovery.level === "low" ? "badge-hc" : readiness.recovery.level === "mid" ? "badge-mc" : "badge-lc"}" style="font-size:10px;">${esc(readiness.recovery.label)}</span>
+            </div>
+            <div class="xs muted">${esc(readiness.recovery.summary)}</div>
             <div class="grid-2">
               <div class="card-sub stack-sm" style="padding:9px;">
                 <span class="badge ${readiness.gym.badge}" style="font-size:10px;">${esc(readiness.gym.title)}</span>
@@ -2905,9 +3572,9 @@
                 <button type="button" class="btn btn-sm btn-danger" onclick="clearTrainingSwap('${day.date}')">Cofnij</button>
               </div>
             ` : ""}
-            ${isDeloadToday && (day.type === "fbwA" || day.type === "fbwB") ? `
+            ${dayDeloadType ? `
               <div class="callout callout-sky row xs">
-                <span>🛡️ <b>Deload siłowy aktywny:</b> zrób <b>2 serie zamiast 3</b> lub zdejmij <b>10–15% ciężaru</b> (bez bicia rekordów).</span>
+                <span>🛡️ <b>${dayDeloadType === "gym" ? "Deload siłowy" : dayDeloadType === "full" ? "Deload ogólny" : "Deload biegowy"} aktywny:</b> ${dayDeloadType === "gym" ? "zrób 2 serie zamiast 3 lub zdejmij 10–15% ciężaru." : dayDeloadType === "full" ? "pełne odciążenie całego organizmu (spacer/mobilność, LC)." : "zmniejsz objętość biegu o 30–40%, bez podbiegów."}</span>
                 ${state.deloadDays[day.date] ? `<button type="button" class="btn btn-sm" onclick="clearDeloadDay('${day.date}')">Wyłącz</button>` : ""}
               </div>
             ` : ""}
@@ -2940,7 +3607,7 @@
 
             ${day.type === "longRun" ? `
               <details class="box-details" open>
-                <summary><span>🎒 Checklista przed Long Runem</span><span>▾</span></summary>
+                <summary><span>${day.eventMeta && day.eventMeta.eventType === "race" ? "🏁 Checklista startowa: Szybka Sarna" : "🎒 Checklista przed Long Runem"}</span><span>▾</span></summary>
                 <div class="stack-sm">
                   ${getLongRunChecklistItems(day).map((txt, idx) => {
                     const chk = !!(state.longRunChecklist[day.date] && state.longRunChecklist[day.date][idx]);
@@ -2955,30 +3622,89 @@
               </details>
             ` : ""}
 
-            <details class="box-details" ${cLog ? "open" : ""}>
-              <summary><span>👟 Log biegu / trenażera ${cLog ? `(${cLog.km} km · ${cLog.hr || "—"} bpm)` : "(opcjonalnie)"}</span><span>▾</span></summary>
+            <details class="box-details" ${cLogs.length > 0 ? "open" : ""}>
+              <summary><span>👟 Dziennik aktywności (${cLogs.length}) ${cLogs.length > 0 ? `· ${cLogs.reduce((s, x) => s + calcActivityLoad(x), 0)} pkt` : ""}</span><span>▾</span></summary>
               <div class="stack-sm">
+                ${cLogs.length > 0 ? `
+                  <div class="stack-sm xs">
+                    ${cLogs.map((item, idx) => {
+                      const sLabel = item.sport === "bike" ? "🚴 Rower" : item.sport === "swim" ? "🏊 Basen" : item.sport === "trek" ? "🥾 Trekking" : "🏃 Bieg";
+                      const ld = calcActivityLoad(item);
+                      const tolTxt = item.achTol === "ok" ? "Achilles OK ✅" : item.achTol === "mild" ? "Lekka sztywność 🟡" : item.achTol === "worse" ? "Gorzej po treningu 🔴" : "";
+                      return `
+                        <div class="card-sub row" style="padding:7px 9px;align-items:flex-start;">
+                          <div style="flex:1;min-width:0;">
+                            <b>${sLabel}</b>${item.km ? ` · <b>${item.km} km</b>` : ""}${item.elevM ? ` · <b>+${item.elevM} m D+</b>` : ""}${item.durationMin ? ` · ${item.durationMin} min` : ""}
+                            <div class="muted">${item.hr ? `❤️ ${item.hr} bpm · ` : ""}${item.rpe ? `RPE ${item.rpe}/10 · ` : ""}⚡ ${ld} pkt${tolTxt ? ` · ${tolTxt}` : ""}</div>
+                            ${item.note ? `<div class="muted">📝 ${esc(item.note)}</div>` : ""}
+                          </div>
+                          <button type="button" class="btn btn-sm btn-danger" style="min-height:26px;padding:2px 7px;font-size:11px;" onclick="deleteCardioLogItem('${day.date}',${idx})" title="Usuń aktywność">✕</button>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                ` : ""}
+
                 <div class="grid-2">
                   <div>
+                    <div class="xs muted">Dyscyplina</div>
+                    <select id="cSport_${day.date}">
+                      <option value="run" ${day.type === "run" || day.type === "longRun" ? "selected" : ""}>🏃 Bieg</option>
+                      <option value="bike" ${day.type === "bike" ? "selected" : ""}>🚴 Rower / Trenażer</option>
+                      <option value="swim" ${day.type === "swim" ? "selected" : ""}>🏊 Basen</option>
+                      <option value="trek" ${String(day.training).toLowerCase().includes("trekking") ? "selected" : ""}>🥾 Trekking / Góry</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="xs muted">Czas (min)</div>
+                    <input type="number" id="cDur_${day.date}" placeholder="np. 55" />
+                  </div>
+                </div>
+                <div class="grid-3">
+                  <div>
                     <div class="xs muted">Dystans (km)</div>
-                    <input type="number" step="0.1" id="cKm_${day.date}" value="${cLog ? esc(cLog.km) : ""}" placeholder="np. 12.5" />
+                    <input type="number" step="0.1" id="cKm_${day.date}" placeholder="np. 10.0" />
+                  </div>
+                  <div>
+                    <div class="xs muted">Przewyższ. (m D+)</div>
+                    <input type="number" id="cElev_${day.date}" placeholder="np. 412" />
                   </div>
                   <div>
                     <div class="xs muted">Śr. tętno (bpm)</div>
-                    <input type="number" id="cHr_${day.date}" value="${cLog ? esc(cLog.hr) : ""}" placeholder="np. 136" />
+                    <input type="number" id="cHr_${day.date}" placeholder="np. 136" />
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <div class="xs muted">Wysiłek RPE (1–10)</div>
+                    <select id="cRpe_${day.date}">
+                      <option value="3">3/10 · Bardzo lekko (Z1)</option>
+                      <option value="4">4/10 · Lekko (BC1)</option>
+                      <option value="5" selected>5/10 · Umiarkowanie (BC1)</option>
+                      <option value="6">6/10 · Żwawo (Kros / Z3)</option>
+                      <option value="7">7/10 · Mocno (Podbiegi)</option>
+                      <option value="8">8/10 · Bardzo mocno</option>
+                      <option value="9">9/10 · Zawody / Szczyt</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="xs muted">Obuwie / Sprzęt</div>
+                    <select id="cShoe_${day.date}">
+                      ${SHOE_OPTIONS.map(s => `<option value="${s.key}" ${day.type === "bike" && s.key === "bike" ? "selected" : day.type === "swim" && s.key === "swim" ? "selected" : ""}>${esc(s.label)}</option>`).join("")}
+                    </select>
                   </div>
                 </div>
                 <div>
-                  <div class="xs muted">Obuwie / Sprzęt (ochrona Achillesa)</div>
-                  <select id="cShoe_${day.date}">
-                    ${SHOE_OPTIONS.map(s => `<option value="${s.key}" ${cLog && cLog.shoe === s.key ? "selected" : ""}>${esc(s.label)}</option>`).join("")}
+                  <div class="xs muted">Tolerancja Achillesa (w trakcie / po / rano)</div>
+                  <select id="cAchTol_${day.date}">
+                    <option value="">— Opcjonalnie (ocena reakcji ścięgna) —</option>
+                    <option value="ok">✅ Bez objawów w trakcie i po</option>
+                    <option value="mild">🟡 Lekka sztywność po treningu / rano</option>
+                    <option value="worse">🔴 Pogorszenie / ból po wysiłku</option>
                   </select>
                 </div>
-                <input type="text" id="cNote_${day.date}" value="${cLog ? esc(cLog.note || "") : ""}" placeholder="Notatka (np. podbiegi marszem, żel SiS OK)" />
-                <div class="grid-2">
-                  <button type="button" class="btn btn-sm btn-primary" onclick="saveCardioLog('${day.date}')">💾 Zapisz aktywność</button>
-                  ${cLog ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteCardioLog('${day.date}')">Usuń wpis</button>` : `<div></div>`}
-                </div>
+                <input type="text" id="cNote_${day.date}" placeholder="Notatka (np. podbiegi marszem, żel SiS OK)" />
+                <button type="button" class="btn btn-sm btn-primary" onclick="addCardioLogItem('${day.date}')">➕ Dodaj aktywność do dnia</button>
               </div>
             </details>
 
@@ -3065,15 +3791,11 @@
             ` : ""}
 
             ${state.modes.wakacje ? renderVacationBlock(false) : `
-              <div class="grid-2">
-                <div class="kpi-box">
-                  <div class="kpi-val">~${totalKcal} kcal</div>
-                  <div class="kpi-lbl">${state.modes.gory ? "Cel z +750 kcal Góry" : carbInfo.desc}</div>
-                </div>
-                <div class="kpi-box">
-                  <div class="kpi-val" style="color:var(--emerald);">${variant.macrosHC.b} g</div>
-                  <div class="kpi-lbl">Białko bazowe planu</div>
-                </div>
+              <div class="grid-4">
+                <div class="kpi-box"><div class="kpi-val">${dayNutr.kcal}</div><div class="kpi-lbl">kcal (${scaleKey})</div></div>
+                <div class="kpi-box"><div class="kpi-val" style="color:var(--emerald);">${dayNutr.b} g</div><div class="kpi-lbl">Białko</div></div>
+                <div class="kpi-box"><div class="kpi-val" style="color:var(--amber);">${dayNutr.w} g</div><div class="kpi-lbl">Węgle</div></div>
+                <div class="kpi-box"><div class="kpi-val" style="color:var(--sky);">${dayNutr.t} g</div><div class="kpi-lbl">Tłuszcz</div></div>
               </div>
 
               ${effCarb.win && isWindowEnabled(effCarb.win) ? `
@@ -3200,8 +3922,13 @@
                           </div>
                         `;
                       })()}
-                      <div style="font-weight:800;">${esc(meal.title)}</div>
-                      <div class="xs muted">${esc(meal.macros)} • HC: ${meal.kcalHC} kcal</div>
+                      ${(() => {
+                        const mn = calcMealNutrition(meal, scaleKey, state.modes.gory);
+                        return `
+                          <div style="font-weight:800;">${esc(meal.title)}</div>
+                          <div class="xs muted">B: ${mn.b} g | T: ${mn.t} g | W: ${mn.w} g • <b>${mn.kcal} kcal</b> (${state.modes.gory ? "Góry" : scaleKey})</div>
+                        `;
+                      })()}
                       ${mExtra ? `<div class="callout callout-amber xs"><b>🏔️ Doładowanie górskie:</b> ${esc(mExtra)}</div>` : ""}
                       ${isRefluxLunch ? `<div class="callout callout-violet xs"><b>🛡️ Podział pod Refluks:</b> Porcja 1 (~400 kcal, np. 12:30) + Porcja 2 (~400 kcal za 2,5–3 h).</div>` : ""}
                       ${renderIngredientsHtml(meal, scaleKey, carbInfo.cls)}
@@ -3308,7 +4035,7 @@
           const hasOff = !!(state.offPlanMeals[iso] && Object.keys(state.offPlanMeals[iso]).length);
           const hasSwap = !!(state.recipeSwaps[iso] && Object.keys(state.recipeSwaps[iso]).length);
           const hasDietShift = !!(state.dietShifts && state.dietShifts[iso]);
-          const hasCardio = !!state.cardioLogs[iso];
+          const hasCardio = Array.isArray(state.cardioLogs[iso]) && state.cardioLogs[iso].length > 0;
           const hc = state.healthCheckins[iso];
           const hasAlert = !!(hc && (hc.achilles >= 2 || hc.back >= 2 || hc.stomach >= 2));
 
@@ -3344,10 +4071,16 @@
               <div class="h3">📊 ${esc(wSum.weekName)} w pigułce</div>
               <span class="badge badge-lc">${wSum.done}/${wSum.totalDays} dni</span>
             </div>
+            <div class="grid-4">
+              <div class="kpi-box"><div class="kpi-val">${wSum.disc.runKm} km</div><div class="kpi-lbl">🏃 Bieg</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--sky);">${wSum.disc.bikeKm} km</div><div class="kpi-lbl">🚴 Rower</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--cyan);">${wSum.disc.swimKm} km</div><div class="kpi-lbl">🏊 Basen</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--amber);">${wSum.disc.trekKm} km</div><div class="kpi-lbl">🥾 Trek</div></div>
+            </div>
             <div class="grid-3">
-              <div class="kpi-box"><div class="kpi-val">${wSum.kmTotal} km</div><div class="kpi-lbl">Zalogowane km</div></div>
-              <div class="kpi-box"><div class="kpi-val" style="color:var(--sky);">${wSum.avgWater} ml</div><div class="kpi-lbl">Śr. woda / dzień</div></div>
-              <div class="kpi-box"><div class="kpi-val" style="color:var(--amber);">${wSum.planB} / ${wSum.offPlan}</div><div class="kpi-lbl">Plan B / Poza planem</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--emerald);">+${wSum.disc.elevM} m</div><div class="kpi-lbl">Przewyższenia D+</div></div>
+              <div class="kpi-box"><div class="kpi-val">${wSum.disc.load} pkt</div><div class="kpi-lbl">Obciążenie (${wSum.disc.durationMin}')</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--sky);">${wSum.avgWater} ml</div><div class="kpi-lbl">Woda (z ${wSum.waterDays} dni)</div></div>
             </div>
           </div>
 
@@ -3405,11 +4138,34 @@
         `;
       }
 
-      function getCurrentSetList(ex) {
-        if (!state.gymCurrentSets[ex.id] || !Array.isArray(state.gymCurrentSets[ex.id]) || state.gymCurrentSets[ex.id].length === 0) {
-          state.gymCurrentSets[ex.id] = ex.defaultSets.map(s => ({ w: s.w, r: s.r, done: false }));
+      function getActiveExSpec(ex) {
+        if (ex && Array.isArray(ex.variants) && ex.variants.length > 0) {
+          const selId = (state.gymSelectedVariant && state.gymSelectedVariant[ex.id]) || ex.variants[0].id;
+          const vObj = ex.variants.find(v => v.id === selId) || ex.variants[0];
+          return {
+            storageId: vObj.id,
+            variantLabel: vObj.label,
+            reps: vObj.reps,
+            base: vObj.base,
+            defaultSets: vObj.defaultSets
+          };
         }
-        return state.gymCurrentSets[ex.id];
+        return {
+          storageId: ex.id,
+          variantLabel: "",
+          reps: ex.reps,
+          base: ex.base,
+          defaultSets: ex.defaultSets
+        };
+      }
+
+      function getCurrentSetList(ex) {
+        const spec = getActiveExSpec(ex);
+        const sid = spec.storageId;
+        if (!state.gymCurrentSets[sid] || !Array.isArray(state.gymCurrentSets[sid]) || state.gymCurrentSets[sid].length === 0) {
+          state.gymCurrentSets[sid] = spec.defaultSets.map(s => ({ w: s.w, r: s.r, done: false }));
+        }
+        return state.gymCurrentSets[sid];
       }
 
       function exerciseGuide(id) {
@@ -3512,19 +4268,28 @@
             </div>
 
             ${setObj.exercises.map(ex => {
+              const spec = getActiveExSpec(ex);
+              const sid = spec.storageId;
               const sets = getCurrentSetList(ex);
-              const hint = getProgressionHint(ex.id);
-              const pr = getExercisePR(ex.id);
-              const logs = state.gymExerciseLogs[ex.id] || [];
+              const hint = getProgressionHint(sid);
+              const pr = getExercisePR(sid);
+              const logs = state.gymExerciseLogs[sid] || [];
               const curFeel = ex._feel || "";
               const curNote = ex._note || "";
 
               return `
                 <div class="card stack-sm">
                   <div class="h3">${esc(ex.name)}</div>
-                  <div class="xs muted">${esc(ex.reps)} • Baza (${setObj.baseDate}): <b>${esc(ex.base)}</b></div>
+                  ${Array.isArray(ex.variants) && ex.variants.length > 0 ? `
+                    <div class="grid-2">
+                      ${ex.variants.map(v => `
+                        <button type="button" class="pill ${sid === v.id ? "on-ok" : ""}" style="min-height:32px;padding:4px 8px;font-size:11px;" onclick="selectGymExVariant('${ex.id}','${v.id}')">${esc(v.label)}</button>
+                      `).join("")}
+                    </div>
+                  ` : ""}
+                  <div class="xs muted">${esc(spec.reps)} • Baza (${setObj.baseDate}): <b>${esc(spec.base)}</b></div>
                   ${hint ? `<div class="callout callout-sky xs">💡 ${esc(hint)}</div>` : ""}
-                  ${pr ? `<div class="xs muted">🏆 Najlepszy zapis: <b>${esc(pr.weight)} × ${pr.reps}</b> · ${fmtShortDate(pr.date)}</div>` : `<div class="xs muted">🏆 Rekord osobisty pojawi się po zapisaniu ćwiczenia.</div>`}
+                  ${pr ? `<div class="xs muted">🏆 Najlepszy zapis${spec.variantLabel ? ` (${esc(spec.variantLabel)})` : ""}: <b>${esc(pr.weight)} × ${pr.reps}</b> · ${fmtShortDate(pr.date)}</div>` : `<div class="xs muted">🏆 Rekord osobisty pojawi się po zapisaniu ćwiczenia.</div>`}
                   <details class="box-details">
                     <summary><span>📖 Technika, mięśnie i wskazówki</span><span>▾</span></summary>
                     <div class="xs muted" style="padding:4px 0;">${esc(exerciseGuide(ex.id))}</div>
@@ -3559,8 +4324,8 @@
                   </div>
 
                   ${logs.length > 0 ? `
-                    <details class="box-details" ${ui.openExHist[ex.id] ? "open" : ""} ontoggle="setExHistOpen('${ex.id}', this.open)">
-                      <summary><span>📜 Historia ćwiczenia (${logs.length})</span><span>▾</span></summary>
+                    <details class="box-details" ${ui.openExHist[sid] ? "open" : ""} ontoggle="setExHistOpen('${sid}', this.open)">
+                      <summary><span>📜 Historia${spec.variantLabel ? ` (${esc(spec.variantLabel)})` : " ćwiczenia"} (${logs.length})</span><span>▾</span></summary>
                       <div class="stack-sm xs">
                         ${logs.map((l, li) => `
                           <div class="card-sub row" style="padding:6px 8px;align-items:flex-start;">
@@ -3569,11 +4334,11 @@
                               ${l.feeling ? ` · <span>${esc((RIR_FEELINGS.find(rf => rf.key === l.feeling) || {}).label || "")}</span>` : ""}
                               ${l.note ? `<div class="muted">📝 ${esc(l.note)}</div>` : ""}
                             </div>
-                            <button type="button" class="btn btn-sm btn-danger" style="min-height:26px;padding:2px 7px;font-size:11px;flex-shrink:0;" onclick="askDelGymExLog('${ex.id}',${li})" title="Usuń ten wpis">✕</button>
+                            <button type="button" class="btn btn-sm btn-danger" style="min-height:26px;padding:2px 7px;font-size:11px;flex-shrink:0;" onclick="askDelGymExLog('${sid}',${li})" title="Usuń ten wpis">✕</button>
                           </div>
                         `).join("")}
                         ${logs.length > 1 ? `
-                          <button type="button" class="btn btn-sm btn-danger" style="width:100%;min-height:32px;font-size:11px;" onclick="askClearGymExLogs('${ex.id}')">🗑️ Wyczyść całą historię tego ćwiczenia</button>
+                          <button type="button" class="btn btn-sm btn-danger" style="width:100%;min-height:32px;font-size:11px;" onclick="askClearGymExLogs('${sid}')">🗑️ Wyczyść całą historię tego wariantu</button>
                         ` : ""}
                       </div>
                     </details>
@@ -3639,12 +4404,8 @@
         const primaryBlockDays = getCookingBlockDays(primaryBlockStart);
         const refDayForMeals = primaryBlockDays.find(d => d.date === selDay.date) || primaryBlockDays[0] || selDay;
 
-        let activeDayKcal = 0;
-        ["breakfast", "lunch", "dinner"].forEach(mk => {
-          const mObj = getActiveMealObj(refDayForMeals, mk).meal;
-          activeDayKcal += Math.round(mObj.kcalHC * carbMeta.factor);
-        });
-        const displayKcal = state.modes.gory ? (activeDayKcal + 750) : activeDayKcal;
+        const dietDayNutr = calcDayNutrition(refDayForMeals, effCarb, state.modes.gory, null);
+        const displayKcal = dietDayNutr.kcal;
 
         let secondId = ui.shopSecondVar;
         if (secondId === v.id) secondId = (v.id % 6) + 1;
@@ -3679,10 +4440,10 @@
             </div>
 
             <div class="grid-4">
-              <div class="kpi-box"><div class="kpi-val">${displayKcal}</div><div class="kpi-lbl">${state.modes.gory ? "kcal Góry" : "kcal"}</div></div>
-              <div class="kpi-box"><div class="kpi-val" style="color:var(--emerald);">${v.macrosHC.b} g</div><div class="kpi-lbl">Białko</div></div>
-              <div class="kpi-box"><div class="kpi-val" style="color:var(--amber);">${state.modes.gory ? v.macrosHC.w + 175 : v.macrosHC.w} g</div><div class="kpi-lbl">Węgle HC</div></div>
-              <div class="kpi-box"><div class="kpi-val" style="color:var(--sky);">${v.macrosHC.t} g</div><div class="kpi-lbl">Tłuszcz</div></div>
+              <div class="kpi-box"><div class="kpi-val">${displayKcal}</div><div class="kpi-lbl">${state.modes.gory ? "kcal Góry" : `kcal (${effCarb})`}</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--emerald);">${dietDayNutr.b} g</div><div class="kpi-lbl">Białko</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--amber);">${dietDayNutr.w} g</div><div class="kpi-lbl">Węgle (${state.modes.gory ? "Góry" : effCarb})</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--sky);">${dietDayNutr.t} g</div><div class="kpi-lbl">Tłuszcz</div></div>
             </div>
 
             <div class="grid-3">
@@ -3759,8 +4520,13 @@
                       </div>
                     `;
                   })()}
-                  <div class="h3">${esc(meal.title)}</div>
-                  <div class="xs muted">${esc(meal.macros)} • HC: ${meal.kcalHC} kcal</div>
+                  ${(() => {
+                    const mn = calcMealNutrition(meal, effCarb, state.modes.gory);
+                    return `
+                      <div class="h3">${esc(meal.title)}</div>
+                      <div class="xs muted">B: ${mn.b} g | T: ${mn.t} g | W: ${mn.w} g • <b>${mn.kcal} kcal</b> (${state.modes.gory ? "Góry" : effCarb})</div>
+                    `;
+                  })()}
                   ${mExtra ? `<div class="callout callout-amber xs"><b>🏔️ Doładowanie górskie:</b> ${esc(mExtra)}</div>` : ""}
                   ${isRefluxLunch ? `<div class="callout callout-violet xs"><b>🛡️ Podział pod Refluks:</b> Porcja 1 (~400 kcal, np. 12:30) + Porcja 2 (~400 kcal za 2,5–3 h).</div>` : ""}
                   ${renderIngredientsHtml(meal, effCarb, carbMeta.cls)}
@@ -3793,13 +4559,24 @@
           </div>
 
           <div class="card stack-sm">
-            <div class="row">
-              <div>
-                <div class="h3">🛒 Lista zakupów ${ui.shopCombineMode ? `(6 dni: W${v.id} + W${secondId})` : `(3 dni: ${v.name})`}</div>
-                <div class="xs muted">Kupiono: ${checkedCount} / ${shoppingItems.length}${hasAnySwapInBlock ? " • 🔄 Przeliczono po podmianie" : ""}${state.modes.gory ? " • +Góry" : ""}</div>
-              </div>
-              <button type="button" class="btn btn-sm" onclick="clearShoppingAll('${esc(getShoppingScopeId(blockSpecs))}')">Wyczyść</button>
-            </div>
+            ${(() => {
+              const allSpecDays = blockSpecs.flatMap(sp => getCookingBlockDays(sp.startDate));
+              const carbBreakdown = allSpecDays.map(d => {
+                const effD = getEffectiveDay(d);
+                const sc = state.modes.gory ? "Góry" : getEffectiveCarb(effD).scale;
+                return `${fmtShortDate(effD.date)} ${sc}`;
+              }).join(" + ");
+              return `
+                <div class="row">
+                  <div>
+                    <div class="h3">🛒 Lista zakupów ${ui.shopCombineMode ? `(6 dni: W${v.id} + W${secondId})` : `(3 dni: ${v.name})`}</div>
+                    <div class="xs muted">Kupiono: ${checkedCount} / ${shoppingItems.length}${hasAnySwapInBlock ? " • 🔄 Przeliczono po podmianie" : ""}</div>
+                    <div class="xs" style="color:var(--sky);margin-top:2px;">Skala dni: <b>${esc(carbBreakdown)}</b></div>
+                  </div>
+                  <button type="button" class="btn btn-sm" onclick="clearShoppingAll('${esc(getShoppingScopeId(blockSpecs))}')">Wyczyść</button>
+                </div>
+              `;
+            })()}
 
             <div class="grid-2">
               <button type="button" class="btn btn-sm ${!ui.shopCombineMode ? "btn-primary" : ""}" onclick="setShopCombine(false)">3 dni (${v.name})</button>
@@ -3942,16 +4719,36 @@
         const diffGoal = latest ? (latest.weight - 85).toFixed(1) : "5.7";
         const shoes = getShoeStats();
         const backupAgeDays = state.lastBackupAt ? Math.floor((Date.now() - new Date(state.lastBackupAt).getTime()) / 86400000) : null;
+        const hasPreImportBackup = (() => { try { return !!localStorage.getItem("ultra_fbw_pre_import_backup"); } catch (e) { return false; } })();
 
         const base = state.startBaseline || DEFAULT_STATE.startBaseline;
         const deltaWeight = (latest && base.weight) ? (latest.weight - base.weight).toFixed(1) : null;
         const latestWaist = (sorted.find(m => m.waistNarrow != null) || {}).waistNarrow;
         const deltaWaist = (latestWaist != null && base.waistNarrow != null) ? (latestWaist - base.waistNarrow).toFixed(1) : null;
 
-        const photoSets = [{ id: "baseline", date: base.date, label: "🏁 Start (" + fmtShortDate(base.date) + ")", photos: base.photos || {} }]
-          .concat((state.progressPhotos || []).slice().sort((a, b) => b.date.localeCompare(a.date)).map(p => ({
-            id: p.id, date: p.date, label: fmtShortDate(p.date) + (p.label ? " · " + p.label : ""), photos: p.photos || {}
-          })));
+        const basePhotoIds = base.photoIds || {};
+        const photoSets = [{
+          id: "baseline",
+          date: base.date,
+          label: "🏁 Start (" + fmtShortDate(base.date) + ")",
+          photos: {
+            front: getPhotoSrc(basePhotoIds.front),
+            side: getPhotoSrc(basePhotoIds.side),
+            back: getPhotoSrc(basePhotoIds.back)
+          }
+        }].concat((state.progressPhotos || []).slice().sort((a, b) => b.date.localeCompare(a.date)).map(p => {
+          const pids = p.photoIds || {};
+          return {
+            id: p.id,
+            date: p.date,
+            label: fmtShortDate(p.date) + (p.label ? " · " + p.label : ""),
+            photos: {
+              front: getPhotoSrc(pids.front),
+              side: getPhotoSrc(pids.side),
+              back: getPhotoSrc(pids.back)
+            }
+          };
+        }));
 
         const leftSet = photoSets.find(p => p.id === ui.compareLeft) || photoSets[0];
         let rightSet = ui.compareRight === "latest"
@@ -3959,7 +4756,28 @@
           : (photoSets.find(p => p.id === ui.compareRight) || photoSets[0]);
         const poseNames = { front: "Przód", side: "Bok", back: "Tył" };
 
+        const rep = getMonthlyReport(ui.reportMonth || "2026-12");
+        const repMonths = [
+          { key: "2026-12", label: "Gru 2026" },
+          { key: "2027-01", label: "Sty 2027" },
+          { key: "2027-02", label: "Lut 2027" },
+          { key: "2027-03", label: "Mar 2027" }
+        ];
+
+        const activeZones = (state.hrZones && state.hrZones[ui.hrZoneTab]) || DEFAULT_HR_ZONES.run;
+
         return `
+          ${stateLoadCorrupted ? `
+            <div class="card callout-rose stack-sm" role="alert">
+              <div class="h3">⚠️ Wykryto uszkodzony zapis w pamięci przeglądarki</div>
+              <div class="xs">Aplikacja zablokowała automatyczne nadpisywanie danych i zachowała surową kopię w pamięci. Pobierz ją przed resetem lub przywróć z kopii JSON.</div>
+              <div class="grid-2">
+                <button type="button" class="btn btn-sm btn-sky" onclick="downloadCorruptedRaw()">⬇ Pobierz surowy zapis</button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="triggerImportJSON()">⬆ Wgraj kopię JSON</button>
+              </div>
+            </div>
+          ` : ""}
+
           <div class="card stack-sm" style="border-color:var(--emerald-bd);">
             <div class="row">
               <div>
@@ -3979,10 +4797,10 @@
               <div class="kpi-box"><div class="kpi-val">${base.arm ?? "—"} cm</div><div class="kpi-lbl">Ramię start</div></div>
             </div>
 
-            <div class="xs muted">Zdjęcia bazowe z marca (zapisywane <b>wyłącznie w pamięci Twojego telefonu</b>, nie na GitHubie):</div>
+            <div class="xs muted">Zdjęcia bazowe z marca (przechowywane lokalnie w <b>IndexedDB</b> telefonu):</div>
             <div class="grid-3">
               ${["front", "side", "back"].map(pose => {
-                const src = base.photos && base.photos[pose];
+                const src = getPhotoSrc(basePhotoIds[pose]);
                 return `
                   <div class="photo-slot ${src ? "has-img" : ""}" onclick="triggerPhotoUpload('baseline','${pose}')">
                     ${src ? `
@@ -4022,7 +4840,7 @@
             <div class="row">
               <div>
                 <div class="h2">📸 Galeria i Porównanie (Przed vs Po)</div>
-                <div class="xs muted">Zdjęcia są automatycznie kompresowane (~50 KB) i zostają w telefonie.</div>
+                <div class="xs muted">Zdjęcia są kompresowane (~50 KB) i zapisywane w IndexedDB telefonu.</div>
               </div>
               <button type="button" class="btn btn-sm btn-sky" onclick="toggleAddPhotoForm()">${ui.openAddPhotoForm ? "✕" : "➕ Dodaj"}</button>
             </div>
@@ -4102,6 +4920,32 @@
 
           <div class="card stack-sm">
             <div class="row">
+              <div class="h2">📅 Raport Miesięczny</div>
+              <span class="badge badge-lc">${rep.done} / ${rep.totalDays} dni</span>
+            </div>
+            <div class="seg-bar grid-4">
+              ${repMonths.map(m => `<button type="button" class="seg-btn ${rep.monthKey === m.key ? "active" : ""}" onclick="setReportMonth('${m.key}')">${m.label}</button>`).join("")}
+            </div>
+            <div class="grid-3">
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--emerald);">${rep.fbwTotal}</div><div class="kpi-lbl">Siłownia (A:${rep.fbwA} · B:${rep.fbwB})</div></div>
+              <div class="kpi-box"><div class="kpi-val">${rep.weightDelta !== null ? `${rep.weightDelta > 0 ? "+" : ""}${rep.weightDelta} kg` : (rep.endWeight ? `${rep.endWeight} kg` : "—")}</div><div class="kpi-lbl">Zmiana wagi</div></div>
+              <div class="kpi-box"><div class="kpi-val">${rep.waistDelta !== null ? `${rep.waistDelta > 0 ? "+" : ""}${rep.waistDelta} cm` : "—"}</div><div class="kpi-lbl">Zmiana talii</div></div>
+            </div>
+            <div class="grid-4">
+              <div class="kpi-box"><div class="kpi-val">${rep.disc.runKm} km</div><div class="kpi-lbl">🏃 Bieg</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--sky);">${rep.disc.bikeKm} km</div><div class="kpi-lbl">🚴 Rower</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--cyan);">${rep.disc.swimKm} km</div><div class="kpi-lbl">🏊 Basen</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--amber);">${rep.disc.trekKm} km</div><div class="kpi-lbl">🥾 Trekking</div></div>
+            </div>
+            <div class="grid-3">
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--emerald);">+${rep.disc.elevM} m</div><div class="kpi-lbl">Przewyższenia D+</div></div>
+              <div class="kpi-box"><div class="kpi-val">${rep.disc.load} pkt</div><div class="kpi-lbl">Obciążenie (${rep.disc.durationMin}')</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:${rep.alerts > 0 ? "var(--amber)" : "var(--emerald)"};">${rep.alerts}</div><div class="kpi-lbl">Dni z alertem zdr.</div></div>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row">
               <div>
                 <div class="h2">📉 Trend wagi (cel: 85 kg)</div>
                 <div class="xs muted">35 lat • 185 cm • start 90,7 kg</div>
@@ -4115,7 +4959,11 @@
             const rd = getReadinessStatus(ui.selectedDate);
             return `
               <div class="card stack-sm">
-                <div class="h3">🚦 Status Progresji (Siła vs Bieg)</div>
+                <div class="row">
+                  <div class="h3">🚦 Status Progresji &amp; Trend 7d</div>
+                  <span class="badge ${rd.recovery.level === "low" ? "badge-hc" : rd.recovery.level === "mid" ? "badge-mc" : "badge-lc"}" style="font-size:10px;">${esc(rd.recovery.label)}</span>
+                </div>
+                <div class="xs muted">${esc(rd.recovery.summary)}</div>
                 <div class="grid-2">
                   <div class="card-sub stack-sm" style="padding:9px;">
                     <span class="badge ${rd.gym.badge}" style="font-size:10px;">${esc(rd.gym.title)}</span>
@@ -4131,12 +4979,18 @@
           })()}
 
           <div class="card stack-sm">
-            <div class="h3">👟 Licznik kilometrów i Obuwia (Achilles)</div>
+            <div class="h3">👟 Licznik Dyscyplin, Przewyższeń i Obuwia</div>
+            <div class="grid-4">
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--emerald);">${shoes.runKm} km</div><div class="kpi-lbl">🏃 Bieg</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--sky);">${shoes.bikeKm} km</div><div class="kpi-lbl">🚴 Rower</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--cyan);">${shoes.swimKm} km</div><div class="kpi-lbl">🏊 Basen</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--amber);">${shoes.trekKm} km</div><div class="kpi-lbl">🥾 Trekking</div></div>
+            </div>
             <div class="grid-2">
-              <div class="kpi-box"><div class="kpi-val" style="color:var(--emerald);">${shoes.drop48} km</div><div class="kpi-lbl">👟 Drop 4–8 mm (baza)</div></div>
-              <div class="kpi-box"><div class="kpi-val" style="color:var(--amber);">${shoes.altra} km</div><div class="kpi-lbl">⚠️ Altra Olympus 6 (0 mm)</div></div>
-              <div class="kpi-box"><div class="kpi-val" style="color:var(--sky);">${shoes.bike} km</div><div class="kpi-lbl">🚴 Rower / Trenażer</div></div>
-              <div class="kpi-box"><div class="kpi-val" style="color:var(--cyan);">${shoes.swim} km</div><div class="kpi-lbl">🏊 Basen / Inne</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--emerald);">${shoes.drop48Km} km</div><div class="kpi-lbl">👟 Drop 4–8 mm</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--amber);">${shoes.altraKm} km</div><div class="kpi-lbl">👟 Altra 0 mm (monitoring)</div></div>
+              <div class="kpi-box"><div class="kpi-val" style="color:var(--emerald);">+${shoes.elevM} m</div><div class="kpi-lbl">⛰️ Suma przewyższeń D+</div></div>
+              <div class="kpi-box"><div class="kpi-val">${shoes.load} pkt</div><div class="kpi-lbl">⚡ Obciążenie (${shoes.durationMin} min)</div></div>
             </div>
           </div>
 
@@ -4189,13 +5043,37 @@
           </div>
 
           <div class="card stack-sm">
-            <div class="h2">❤️ Strefy Garmin (HRmax 192 bpm)</div>
-            <div class="stack-sm xs">
-              <div class="row card-sub"><span><b>Z1</b> Regeneracja</span><b>96–115 bpm</b></div>
-              <div class="row callout callout-sky"><span><b>Z2 (BC1)</b> Baza tlenowa</span><b>125–144 bpm</b></div>
-              <div class="row callout callout-amber"><span><b>Z3</b> Kros / Tempo</span><b>146–157 bpm</b></div>
-              <div class="row callout callout-rose"><span><b>Z4</b> Próg / Podbiegi</span><b>159–173 bpm</b></div>
+            <div class="row">
+              <div class="h2">❤️ Strefy Garmin (Z1–Z5)</div>
+              <button type="button" class="btn btn-sm" onclick="toggleEditHrZones()">${ui.editingHrZones ? "✕" : "✏️ Edytuj"}</button>
             </div>
+            <div class="seg-bar grid-2">
+              <button type="button" class="seg-btn ${ui.hrZoneTab === "run" ? "active" : ""}" onclick="setHrZoneTab('run')">🏃 Bieg</button>
+              <button type="button" class="seg-btn ${ui.hrZoneTab === "bike" ? "active" : ""}" onclick="setHrZoneTab('bike')">🚴 Rower</button>
+            </div>
+            ${ui.editingHrZones ? `
+              <form onsubmit="saveHrZonesForm(event)" class="stack-sm">
+                <div class="xs muted">Wpisz własne progi tętna (bpm) z Garmin Connect dla: <b>${ui.hrZoneTab === "run" ? "Bieg" : "Rower"}</b></div>
+                ${activeZones.map((z, idx) => `
+                  <div class="row" style="gap:6px;">
+                    <span class="xs" style="min-width:110px;"><b>${esc(z.zone)}</b> ${esc(z.name)}</span>
+                    <input type="number" name="min_${idx}" value="${z.min}" style="min-height:34px;padding:4px 8px;" required />
+                    <span class="xs">–</span>
+                    <input type="number" name="max_${idx}" value="${z.max}" style="min-height:34px;padding:4px 8px;" required />
+                  </div>
+                `).join("")}
+                <div class="grid-2">
+                  <button type="button" class="btn btn-sm" onclick="resetHrZones()">↺ Domyślne</button>
+                  <button type="submit" class="btn btn-sm btn-primary">💾 Zapisz strefy</button>
+                </div>
+              </form>
+            ` : `
+              <div class="stack-sm xs">
+                ${activeZones.map(z => `
+                  <div class="row ${esc(z.cls)}"><span><b>${esc(z.zone)}</b> ${esc(z.name)}</span><b>${z.min}–${z.max} bpm</b></div>
+                `).join("")}
+              </div>
+            `}
           </div>
 
           <div class="card stack-sm">
@@ -4208,7 +5086,7 @@
               <div class="h2">💾 Kopia zapasowa i Offline</div>
               <span class="badge badge-sky">${APP_VERSION}</span>
             </div>
-            <div class="xs muted">Zalecenie: eksportuj JSON przed aktualizacją aplikacji i po każdym ważnym bloku treningowym. Import zachowuje zgodność ze starszymi kopiami.</div>
+            <div class="xs muted">Eksport zapisuje pełny stan wraz ze zdjęciami z IndexedDB. Przed każdym importem aplikacja tworzy automatyczną kopię awaryjną.</div>
             <div class="callout ${backupAgeDays === null || backupAgeDays > 7 ? "callout-amber" : "callout-sky"} xs">
               ${backupAgeDays === null ? "⚠️ Nie wykonano jeszcze kopii zapasowej w tej wersji." : backupAgeDays > 7 ? "⚠️ Ostatnia kopia ma ponad 7 dni — warto ją odświeżyć." : `✅ Ostatnia kopia: ${fmtShortDate(state.lastBackupAt.slice(0, 10))}`}
             </div>
@@ -4216,6 +5094,9 @@
               <button type="button" class="btn btn-sky" onclick="exportBackupJSON()">⬇ Eksportuj JSON</button>
               <button type="button" class="btn btn-primary" onclick="triggerImportJSON()">⬆ Importuj JSON</button>
             </div>
+            ${hasPreImportBackup ? `
+              <button type="button" class="btn btn-amber" onclick="askRestorePreImport()">⏪ Przywróć stan sprzed ostatniego importu</button>
+            ` : ""}
             <button type="button" class="btn" onclick="downloadServiceWorker()">📥 Pobierz sw.js (tryb 100% offline na GitHub)</button>
             <button type="button" class="btn btn-danger" onclick="askResetAll()">🗑️ Resetuj wszystkie dane</button>
           </div>
@@ -4303,26 +5184,47 @@
         renderAll();
       };
 
-      window.saveCardioLog = function (iso) {
+      window.addCardioLogItem = function (iso) {
+        const sport = (document.getElementById(`cSport_${iso}`) || {}).value || "run";
+        const durationMin = parseInt((document.getElementById(`cDur_${iso}`) || {}).value, 10);
         const km = parseFloat((document.getElementById(`cKm_${iso}`) || {}).value);
+        const elevM = parseInt((document.getElementById(`cElev_${iso}`) || {}).value, 10);
         const hr = parseInt((document.getElementById(`cHr_${iso}`) || {}).value, 10);
+        const rpe = parseInt((document.getElementById(`cRpe_${iso}`) || {}).value, 10) || 5;
         const shoe = (document.getElementById(`cShoe_${iso}`) || {}).value || "drop48";
+        const achTol = (document.getElementById(`cAchTol_${iso}`) || {}).value || "";
         const note = ((document.getElementById(`cNote_${iso}`) || {}).value || "").trim();
-        if (isNaN(km) || km <= 0) {
-          showToast("Podaj dystans w km");
+
+        if ((isNaN(km) || km <= 0) && (isNaN(durationMin) || durationMin <= 0)) {
+          showToast("Podaj dystans (km) lub czas trwania (min)");
           return;
         }
-        state.cardioLogs[iso] = { km, hr: isNaN(hr) ? null : hr, shoe, note };
+        if (!Array.isArray(state.cardioLogs[iso])) state.cardioLogs[iso] = [];
+        const entry = {
+          id: `act_${iso}_${Date.now()}`,
+          sport,
+          durationMin: isNaN(durationMin) || durationMin <= 0 ? null : durationMin,
+          km: isNaN(km) || km <= 0 ? null : km,
+          elevM: isNaN(elevM) || elevM < 0 ? null : elevM,
+          hr: isNaN(hr) || hr <= 0 ? null : hr,
+          rpe,
+          shoe,
+          achTol,
+          note
+        };
+        state.cardioLogs[iso].push(entry);
         saveState();
         renderAll();
-        showToast(`Zapisano aktywność: ${km} km ✓`);
+        showToast(`Dodano aktywność (${calcActivityLoad(entry)} pkt) ✓`);
       };
 
-      window.deleteCardioLog = function (iso) {
-        delete state.cardioLogs[iso];
+      window.deleteCardioLogItem = function (iso, idx) {
+        if (!Array.isArray(state.cardioLogs[iso])) return;
+        state.cardioLogs[iso].splice(idx, 1);
+        if (state.cardioLogs[iso].length === 0) delete state.cardioLogs[iso];
         saveState();
         renderAll();
-        showToast("Usunięto wpis aktywności");
+        showToast("Usunięto aktywność");
       };
 
       window.togglePlanBForm = function () { ui.openPlanBForm = !ui.openPlanBForm; renderAll(); };
@@ -4345,30 +5247,30 @@
         showToast("Przywrócono plan bazowy");
       };
 
-      window.applyLightDayDeload = function (iso) {
+      window.toggleDeloadPicker = function () {
+        ui.openDeloadPicker = !ui.openDeloadPicker;
+        renderAll();
+      };
+
+      window.applyDeloadType = function (iso, kind) {
         const raw = SCHEDULE_MAP[iso];
         if (!raw) return;
-        const day = getEffectiveDay(raw);
-        if (day.type === "run" || day.type === "longRun") {
-          state.planBLogs[iso] = {
-            reason: "Auto-Deload (Check-in zdrowia / zmęczenia)",
-            alt: "Rower / Trenażer 40 min Z1/Z2 (ochrona Achillesa)",
-            autoLC: false
-          };
+        state.deloadDays[iso] = kind;
+        ui.openDeloadPicker = false;
+        if (kind === "run") {
           state.carbOverrides[iso] = "MC";
-          showToast("⚡ Zastosowano Deload: zamiana biegu na rower Z1/Z2 + MC");
-        } else if (day.type === "fbwA" || day.type === "fbwB") {
-          state.deloadDays[iso] = true;
+          showToast("🏃 Włączono Deload biegowy (−30–40% objętości) + MC");
+        } else if (kind === "gym") {
           state.carbOverrides[iso] = "MC";
-          showToast("⚡ Zastosowano Deload siłowy: 2 serie zamiast 3 (-10–15%) + MC");
+          showToast("🏋️ Włączono Deload siłowy (2 serie lub −15% ciężaru) + MC");
         } else {
           state.planBLogs[iso] = {
-            reason: "Auto-Deload (Check-in zdrowia / zmęczenia)",
-            alt: "Mobilność i Cool-down 20 min w domu (auto LC)",
+            reason: "Deload ogólny (regeneracja całego organizmu)",
+            alt: "Mobilność i Cool-down 20 min / lekki spacer (auto LC)",
             autoLC: true
           };
           state.carbOverrides[iso] = "LC";
-          showToast("⚡ Zastosowano lżejszy dzień: Mobilność 20 min + LC");
+          showToast("🔋 Włączono Deload ogólny + LC");
         }
         saveState();
         renderAll();
@@ -4647,21 +5549,31 @@
         if (ex) ex._note = val;
       };
 
+      window.selectGymExVariant = function (exId, variantId) {
+        if (!state.gymSelectedVariant || typeof state.gymSelectedVariant !== "object") state.gymSelectedVariant = {};
+        state.gymSelectedVariant[exId] = variantId;
+        saveState();
+        renderAll();
+      };
+
       window.saveSingleExerciseLog = function (exId) {
         const ex = findExObj(exId);
         if (!ex) return;
+        const spec = getActiveExSpec(ex);
+        const sid = spec.storageId;
         const list = getCurrentSetList(ex).map(s => ({ w: s.w, r: s.r }));
-        if (!Array.isArray(state.gymExerciseLogs[exId])) state.gymExerciseLogs[exId] = [];
-        state.gymExerciseLogs[exId].unshift({
+        if (!Array.isArray(state.gymExerciseLogs[sid])) state.gymExerciseLogs[sid] = [];
+        state.gymExerciseLogs[sid].unshift({
           date: getTodayISO(),
           sets: list,
           feeling: ex._feel || "",
           note: (ex._note || "").trim()
         });
-        state.gymExerciseLogs[exId] = state.gymExerciseLogs[exId].slice(0, 15);
+        state.gymExerciseLogs[sid] = state.gymExerciseLogs[sid].slice(0, 15);
         saveState();
         renderAll();
-        showToast(`Zapisano wpis: ${ex.name.split(". ")[1] || ex.name} ✓`);
+        const dispName = spec.variantLabel || (ex.name.split(". ")[1] || ex.name);
+        showToast(`Zapisano wpis: ${dispName} ✓`);
       };
 
       window.saveFullGymSession = function () {
@@ -4670,13 +5582,15 @@
         const sessionId = "gs-" + Date.now();
         const exSnapshot = {};
         FBW_SETS[setKey].exercises.forEach(ex => {
+          const spec = getActiveExSpec(ex);
+          const sid = spec.storageId;
           const cur = getCurrentSetList(ex);
           const setsCopy = cur.map(s => ({ w: s.w, r: s.r }));
-          exSnapshot[ex.id] = { sets: setsCopy, feeling: ex._feel || "", note: (ex._note || "").trim() };
-          if (!Array.isArray(state.gymExerciseLogs[ex.id])) state.gymExerciseLogs[ex.id] = [];
-          state.gymExerciseLogs[ex.id].unshift({ date: today, sets: setsCopy, feeling: ex._feel || "", note: (ex._note || "").trim(), sessionId });
-          state.gymExerciseLogs[ex.id] = state.gymExerciseLogs[ex.id].slice(0, 15);
-          state.gymCurrentSets[ex.id] = cur.map(s => ({ w: s.w, r: s.r, done: false }));
+          exSnapshot[ex.id] = { variantId: sid, variantLabel: spec.variantLabel, sets: setsCopy, feeling: ex._feel || "", note: (ex._note || "").trim() };
+          if (!Array.isArray(state.gymExerciseLogs[sid])) state.gymExerciseLogs[sid] = [];
+          state.gymExerciseLogs[sid].unshift({ date: today, sets: setsCopy, feeling: ex._feel || "", note: (ex._note || "").trim(), sessionId });
+          state.gymExerciseLogs[sid] = state.gymExerciseLogs[sid].slice(0, 15);
+          state.gymCurrentSets[sid] = cur.map(s => ({ w: s.w, r: s.r, done: false }));
           ex._feel = "";
           ex._note = "";
         });
@@ -5283,11 +6197,13 @@
         compressImageFile(file, 640, 0.72, function (err, dataUrl) {
           if (err || !dataUrl) { showToast("Nie udało się przetworzyć zdjęcia"); return; }
           if (target === "baseline") {
-            if (!state.startBaseline.photos) state.startBaseline.photos = { front: null, side: null, back: null };
-            state.startBaseline.photos[pose] = dataUrl;
+            if (!state.startBaseline.photoIds) state.startBaseline.photoIds = { front: null, side: null, back: null };
+            const pid = `base_${pose}`;
+            state.startBaseline.photoIds[pose] = pid;
+            PhotoStore.put(pid, dataUrl);
             saveState();
             renderAll();
-            showToast("Zapisano zdjęcie startowe w telefonie ✓");
+            showToast("Zapisano zdjęcie startowe w IndexedDB ✓");
           } else if (target === "draft") {
             ui.pendingPhotoDraft.photos[pose] = dataUrl;
             renderAll();
@@ -5298,8 +6214,10 @@
 
       window.deleteBaselinePhoto = function (pose, ev) {
         if (ev) ev.stopPropagation();
-        if (state.startBaseline && state.startBaseline.photos) {
-          state.startBaseline.photos[pose] = null;
+        if (state.startBaseline && state.startBaseline.photoIds) {
+          const pid = state.startBaseline.photoIds[pose] || `base_${pose}`;
+          state.startBaseline.photoIds[pose] = null;
+          PhotoStore.del(pid);
           saveState();
           renderAll();
           showToast("Usunięto zdjęcie startowe");
@@ -5339,18 +6257,27 @@
           showToast("Dodaj przynajmniej jedno zdjęcie");
           return;
         }
+        const entryId = "ph-" + Date.now();
+        const photoIds = { front: null, side: null, back: null };
+        ["front", "side", "back"].forEach(pose => {
+          if (d.photos[pose]) {
+            const pid = `${entryId}_${pose}`;
+            photoIds[pose] = pid;
+            PhotoStore.put(pid, d.photos[pose]);
+          }
+        });
         const entry = {
-          id: "ph-" + Date.now(),
+          id: entryId,
           date: d.date || getTodayISO(),
           label: (d.label || "").trim(),
-          photos: cloneObj(d.photos)
+          photoIds
         };
         state.progressPhotos.push(entry);
         ui.openAddPhotoForm = false;
         ui.compareRight = entry.id;
         saveState();
         renderAll();
-        showToast("Zapisano zestaw zdjęć sylwetki ✓");
+        showToast("Zapisano zestaw zdjęć w IndexedDB ✓");
       };
 
       window.setComparePose = function (pose) { ui.comparePose = pose; renderAll(); };
@@ -5362,6 +6289,12 @@
 
       window.askDelPhotoSet = function (id) {
         openConfirm("Usuń zestaw zdjęć", "Czy na pewno chcesz usunąć ten zestaw zdjęć z pamięci telefonu?", () => {
+          const target = state.progressPhotos.find(p => p.id === id);
+          if (target && target.photoIds) {
+            ["front", "side", "back"].forEach(pose => {
+              if (target.photoIds[pose]) PhotoStore.del(target.photoIds[pose]);
+            });
+          }
           state.progressPhotos = state.progressPhotos.filter(p => p.id !== id);
           if (ui.compareRight === id) ui.compareRight = "latest";
           saveState();
@@ -5370,19 +6303,148 @@
         });
       };
 
-      window.exportBackupJSON = function () {
+      window.setReportMonth = function (mKey) { ui.reportMonth = mKey; renderAll(); };
+      window.setHrZoneTab = function (tab) { ui.hrZoneTab = tab; renderAll(); };
+      window.toggleEditHrZones = function () { ui.editingHrZones = !ui.editingHrZones; renderAll(); };
+
+      window.saveHrZonesForm = function (ev) {
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        const tab = ui.hrZoneTab || "run";
+        const baseList = (state.hrZones && state.hrZones[tab]) || DEFAULT_HR_ZONES[tab];
+        const updated = baseList.map((z, idx) => {
+          const minV = parseInt(fd.get(`min_${idx}`), 10);
+          const maxV = parseInt(fd.get(`max_${idx}`), 10);
+          return Object.assign({}, z, {
+            min: isNaN(minV) ? z.min : minV,
+            max: isNaN(maxV) ? z.max : maxV
+          });
+        });
+        if (!state.hrZones) state.hrZones = cloneObj(DEFAULT_HR_ZONES);
+        state.hrZones[tab] = updated;
+        ui.editingHrZones = false;
+        saveState();
+        renderAll();
+        showToast("Zapisano strefy Garmin ✓");
+      };
+
+      window.resetHrZones = function () {
+        const tab = ui.hrZoneTab || "run";
+        if (!state.hrZones) state.hrZones = cloneObj(DEFAULT_HR_ZONES);
+        state.hrZones[tab] = cloneObj(DEFAULT_HR_ZONES[tab]);
+        ui.editingHrZones = false;
+        saveState();
+        renderAll();
+        showToast("Przywrócono domyślne strefy Garmin ↩️");
+      };
+
+      window.exportBackupJSON = async function () {
         try {
           state.lastBackupAt = new Date().toISOString();
           saveState();
-          const payload = JSON.stringify({ app: "Ultra_FBW_PT_MK_08-12-2026", version: APP_VERSION, exportedAt: new Date().toISOString(), state }, null, 2);
+          const photoMap = await PhotoStore.getAllMap();
+          const exportState = cloneObj(state);
+          // Embed photos in export JSON for complete portability across devices
+          const bIds = (exportState.startBaseline && exportState.startBaseline.photoIds) || {};
+          exportState.startBaseline.photos = {
+            front: photoMap[bIds.front] || null,
+            side: photoMap[bIds.side] || null,
+            back: photoMap[bIds.back] || null
+          };
+          exportState.progressPhotos = (exportState.progressPhotos || []).map(p => {
+            const pIds = p.photoIds || {};
+            return Object.assign({}, p, {
+              photos: {
+                front: photoMap[pIds.front] || null,
+                side: photoMap[pIds.side] || null,
+                back: photoMap[pIds.back] || null
+              }
+            });
+          });
+          const payload = JSON.stringify({ app: "Ultra_FBW_PT_MK_08-12-2026", version: APP_VERSION, exportedAt: new Date().toISOString(), state: exportState }, null, 2);
           const blob = new Blob([payload], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url; a.download = `Ultra_FBW_Backup_${getTodayISO()}.json`;
           document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
           renderAll();
-          showToast("Pobrano kopię JSON ✓");
+          showToast("Pobrano pełną kopię JSON (ze zdjęciami) ✓");
         } catch (e) { showToast("Błąd eksportu JSON"); }
+      };
+
+      let pendingImportPayload = null;
+
+      window.closeImportPreviewModal = function () {
+        const m = document.getElementById("importPreviewModal");
+        if (m) m.classList.remove("open");
+        pendingImportPayload = null;
+      };
+
+      window.confirmImportJSON = async function () {
+        if (!pendingImportPayload) return;
+        try {
+          // 1. Save automatic pre-import snapshot of current state
+          try {
+            localStorage.setItem("ultra_fbw_pre_import_backup", JSON.stringify({
+              savedAt: new Date().toISOString(),
+              state: cloneObj(state)
+            }));
+          } catch (snapErr) { console.warn("Pre-import snapshot warning:", snapErr); }
+
+          // 2. Normalize imported state (stages inline photos into PHOTO_CACHE)
+          const nextState = normalizeState(pendingImportPayload);
+          stateLoadCorrupted = false;
+          state = nextState;
+
+          // 3. Persist staged photos to IndexedDB
+          const bIds = (state.startBaseline && state.startBaseline.photoIds) || {};
+          for (const pose of ["front", "side", "back"]) {
+            if (bIds[pose] && PHOTO_CACHE[bIds[pose]]) {
+              await PhotoStore.put(bIds[pose], PHOTO_CACHE[bIds[pose]]);
+            }
+          }
+          for (const ps of (state.progressPhotos || [])) {
+            const pIds = ps.photoIds || {};
+            for (const pose of ["front", "side", "back"]) {
+              if (pIds[pose] && PHOTO_CACHE[pIds[pose]]) {
+                await PhotoStore.put(pIds[pose], PHOTO_CACHE[pIds[pose]]);
+              }
+            }
+          }
+
+          saveState();
+          window.closeImportPreviewModal();
+          renderAll();
+          showToast("Przywrócono dane z JSON (zapisano kopię poprzedniego stanu) ✓");
+        } catch (err) {
+          showToast("Błąd podczas zapisywania importowanych danych");
+        }
+      };
+
+      window.askRestorePreImport = function () {
+        openConfirm("Przywrócić stan sprzed importu?", "Cofniesz ostatni import JSON i przywrócisz dane sprzed jego wykonania.", () => {
+          try {
+            const rawSnap = localStorage.getItem("ultra_fbw_pre_import_backup");
+            if (!rawSnap) { showToast("Brak kopii sprzed importu"); return; }
+            const parsed = JSON.parse(rawSnap);
+            state = normalizeState(parsed.state || parsed);
+            stateLoadCorrupted = false;
+            saveState();
+            renderAll();
+            showToast("Przywrócono stan sprzed ostatniego importu ⏪");
+          } catch (e) { showToast("Nie udało się odczytać kopii awaryjnej"); }
+        });
+      };
+
+      window.downloadCorruptedRaw = function () {
+        try {
+          const raw = localStorage.getItem("ultra_fbw_corrupted_backup") || localStorage.getItem(STORAGE_KEY) || "";
+          const blob = new Blob([raw], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = `Ultra_FBW_Corrupted_Raw_${getTodayISO()}.txt`;
+          document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        } catch (e) { showToast("Błąd pobierania pliku"); }
       };
 
       window.triggerImportJSON = function () {
@@ -5396,16 +6458,57 @@
         r.onload = function () {
           try {
             const parsed = JSON.parse(r.result);
-            state = normalizeState(parsed.state || parsed);
-            saveState(); renderAll(); showToast("Przywrócono dane z JSON ✓");
-          } catch (err) { showToast("Nieprawidłowy plik JSON"); }
+            const candidate = parsed && typeof parsed === "object" ? (parsed.state || parsed) : null;
+            if (!candidate || typeof candidate !== "object" || (!candidate.completedDays && !candidate.measurements && !candidate.gymSessionHistory)) {
+              showToast("❌ Nieprawidłowa struktura pliku kopii JSON");
+              return;
+            }
+            const doneDays = Object.values(candidate.completedDays || {}).filter(Boolean).length;
+            const gymCount = Array.isArray(candidate.gymSessionHistory) ? candidate.gymSessionHistory.length : 0;
+            const cardioDays = Object.keys(candidate.cardioLogs || {}).length;
+            const measCount = Array.isArray(candidate.measurements) ? candidate.measurements.length : 0;
+            const photoSetsCount = Array.isArray(candidate.progressPhotos) ? candidate.progressPhotos.length : 0;
+
+            pendingImportPayload = candidate;
+            const body = document.getElementById("importPreviewBody");
+            if (body) {
+              body.innerHTML = `
+                <div class="stack-sm">
+                  <div class="callout callout-sky xs">
+                    <div><b>Wersja kopii:</b> ${esc(parsed.version || "starsza wersja")}${parsed.exportedAt ? ` · z dnia ${fmtShortDate(String(parsed.exportedAt).slice(0, 10))}` : ""}</div>
+                    <div>Przed nadpisaniem obecny stan zostanie automatycznie zapisany jako kopia awaryjna.</div>
+                  </div>
+                  <div class="grid-2 xs">
+                    <div class="kpi-box"><div class="kpi-val" style="color:var(--emerald);">${doneDays}</div><div class="kpi-lbl">Wykonane dni</div></div>
+                    <div class="kpi-box"><div class="kpi-val">${gymCount}</div><div class="kpi-lbl">Sesje siłowni FBW</div></div>
+                    <div class="kpi-box"><div class="kpi-val">${cardioDays}</div><div class="kpi-lbl">Dni z aktywnością</div></div>
+                    <div class="kpi-box"><div class="kpi-val">${measCount} / ${photoSetsCount}</div><div class="kpi-lbl">Pomiary / Zestawy zdjęć</div></div>
+                  </div>
+                  <div class="grid-2" style="margin-top:6px;">
+                    <button type="button" class="btn" onclick="closeImportPreviewModal()">Anuluj</button>
+                    <button type="button" class="btn btn-primary" onclick="confirmImportJSON()">✅ Zatwierdź import</button>
+                  </div>
+                </div>
+              `;
+            }
+            const modal = document.getElementById("importPreviewModal");
+            if (modal) modal.classList.add("open");
+          } catch (err) {
+            showToast("❌ Błąd składni w pliku JSON");
+          }
         };
         r.readAsText(file);
       });
 
       window.downloadServiceWorker = function () {
-        const swCode = `const CACHE_NAME = 'ultra-fbw-v411';
-const ASSETS = ['./', './index.html'];
+        const swCode = `const CACHE_NAME = 'ultra-fbw-v412';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
+];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
@@ -5416,13 +6519,19 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
   if (event.request.mode === 'navigate') {
     event.respondWith(fetch(event.request).then(response => {
-      if (response && response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)); }
+      if (response && response.ok) {
+        const copy = response.clone();
+        event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy)));
+      }
       return response;
-    }).catch(() => caches.match(event.request).then(cached => cached || caches.match('./index.html'))));
+    }).catch(() => caches.match('./index.html')));
     return;
   }
   event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-    if (response && response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)); }
+    if (response && response.ok) {
+      const copy = response.clone();
+      event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)));
+    }
     return response;
   })));
 });`;
@@ -5436,6 +6545,7 @@ self.addEventListener('fetch', event => {
 
       window.askResetAll = function () {
         openConfirm("Resetować wszystkie dane?", "Usuniesz odhaczone dni, treningi, podmiany przepisów, zakupy i pomiary.", () => {
+          stateLoadCorrupted = false;
           state = cloneObj(DEFAULT_STATE);
           saveState(); renderAll(); showToast("Zresetowano dane aplikacji");
         });
@@ -5460,15 +6570,41 @@ self.addEventListener('fetch', event => {
 
       if ("serviceWorker" in navigator) {
         try {
-          navigator.serviceWorker.register("./sw.js?v=4.11", { updateViaCache: "none" })
-            .then(function (registration) { return registration.update().catch(function () {}); })
+          navigator.serviceWorker.register("./sw.js?v=4.12", { updateViaCache: "none" })
+            .then(function (registration) {
+              registration.addEventListener("updatefound", function () {
+                const newWorker = registration.installing;
+                if (!newWorker) return;
+                newWorker.addEventListener("statechange", function () {
+                  if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                    showToast("Zainstalowano nową wersję aplikacji — odśwież stronę 🔄");
+                  }
+                });
+              });
+              return registration.update().catch(function () {});
+            })
             .catch(function (error) { console.warn("Nie udało się zaktualizować Service Workera:", error); });
         } catch (error) { console.warn("Service Worker niedostępny:", error); }
+      }
+
+      async function syncPhotosWithIndexedDB() {
+        try {
+          const stagedKeys = Object.keys(PHOTO_CACHE);
+          if (stagedKeys.length > 0) {
+            for (const k of stagedKeys) {
+              await PhotoStore.put(k, PHOTO_CACHE[k]);
+            }
+            saveState();
+          }
+          await PhotoStore.getAllMap();
+          if (ui.activeTab === "metrics") renderAll();
+        } catch (e) { console.warn("IDB sync warning:", e); }
       }
 
       function bootApp() {
         try {
           renderAll();
+          syncPhotosWithIndexedDB();
         } catch (error) {
           console.error("Błąd podczas renderowania aplikacji:", error);
           var main = document.getElementById("appMain");
